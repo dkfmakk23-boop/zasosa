@@ -183,6 +183,19 @@ details.drafts summary{padding:12px 0;font-weight:700;cursor:pointer}
 .ref button{border:none;background:none;padding:2px 6px;color:var(--faint)}
 .checkline{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--text);font-size:14px;margin:10px 0 0}
 .checkline input{width:auto;margin-top:4px}
+.fu-list{display:flex;flex-direction:column;gap:8px}
+.fu{border:1px solid #ffe2a8;background:#fffbf0;border-radius:12px;padding:11px 14px}
+.fu.done{border-color:var(--line2);background:#fff}
+.fu-q{display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:14.5px}
+.fu-q > span:nth-child(2){flex:1}
+.fu-mark{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#ffd66b;color:#7a4b00;margin-top:1px}
+.fu.done .fu-mark{background:#d3f9d8;color:var(--ok)}
+.fu-del{padding:0 6px;color:var(--faint);font-size:13px}
+.fu-a-view{padding-left:31px}
+.fu-a-view p{margin:6px 0 0;white-space:pre-wrap;font-size:14.5px;color:#3a4050}
+.fu-a-edit{display:none;padding-left:31px;margin-top:8px}
+.fu.editing .fu-a-edit{display:block}
+.fu.editing .fu-a-view{display:none}
 textarea.drop{border-color:var(--accent);background:var(--accent-soft)}
 .charcount{font-size:13px;color:var(--sub);margin-top:8px}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid #cdd8ff;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
@@ -296,6 +309,7 @@ function normalizeItem(it) {
     entries: Array.isArray(it.entries) ? it.entries.map(normalizeEntry) : [],
     drafts: Array.isArray(it.drafts) ? it.drafts : [],
     attachments: Array.isArray(it.attachments) ? it.attachments : [],
+    followUps: Array.isArray(it.followUps) ? it.followUps.map(f => ({ id: f.id || uid(), q: str(f.q), a: str(f.a), date: f.date || '' })).filter(f => f.q) : [],
     createdAt: it.createdAt || Date.now(), updatedAt: it.updatedAt || Date.now() };
   FIELDS.forEach(([k]) => o[k] = str(it[k]));
   return o;
@@ -356,7 +370,8 @@ function render() {
 
 function itemText(it) {
   return [it.title, it.period, ...it.tags, ...FIELDS.map(([k]) => it[k]),
-    ...it.entries.flatMap(e => [e.date, e.did, e.intent, e.difficulty, e.background, e.reason])].join(' ').toLowerCase();
+    ...it.entries.flatMap(e => [e.date, e.did, e.intent, e.difficulty, e.background, e.reason]),
+    ...it.followUps.flatMap(f => [f.q, f.a])].join(' ').toLowerCase();
 }
 
 function renderList() {
@@ -452,6 +467,8 @@ function detailHTML(it) {
         </div>
       </li>`).join('')}</ol>` : `<div class="empty-note">아직 기록이 없어요.</div>`}
 
+    ${followUpsHTML(it)}
+
     <div class="sec-title">📁 당시 작업물 <small>${it.attachments.length}개</small></div>
     ${it.attachments.length ? `<div class="att-grid">${it.attachments.map(attTileHTML).join('')}</div>`
       : `<div class="empty-note">사진, PPT, 결과물 파일이나 링크를 [📎 작업물 추가]로 붙여 두세요.</div>`}
@@ -475,6 +492,31 @@ function detailHTML(it) {
         </div>`).join('')}
     </details>` : ''}
   </div>`;
+}
+
+/* 더 생각해 볼 점 */
+function followUpsHTML(it) {
+  if (!it.followUps.length) return '';
+  const done = it.followUps.filter(f => f.a).length;
+  return `
+    <div class="sec-title">💡 더 생각해 볼 점 <small>${done}/${it.followUps.length}개 답함</small></div>
+    <div class="fu-list">${it.followUps.map(f => `
+      <div class="fu ${f.a ? 'done' : ''}" data-fid="${f.id}">
+        <div class="fu-q"><span class="fu-mark">${f.a ? '✓' : 'Q'}</span><span>${esc(f.q)}</span>
+          <button class="ghost fu-del" data-act="fu-del" title="질문 지우기">✕</button></div>
+        <div class="fu-a-view">${f.a ? `<p>${esc(f.a)}</p>` : ''}
+          <button class="linkbtn" data-act="fu-edit">${f.a ? '답변 고치기' : '+ 답변 쓰기'}</button></div>
+        <div class="fu-a-edit">
+          <textarea rows="3" placeholder="생각나는 대로 적어 두세요. 다음에 [AI 정리]를 누르면 이 답도 반영돼요">${esc(f.a)}</textarea>
+          <div class="row" style="margin-top:6px;justify-content:flex-end">
+            <button data-act="fu-cancel">취소</button><button class="primary" data-act="fu-save">저장</button>
+          </div>
+        </div>
+      </div>`).join('')}</div>
+    <div class="row" style="margin-top:8px">
+      <button class="linkbtn" data-act="fu-add">+ 질문 직접 추가</button>
+      ${done ? `<button style="margin-left:auto;font-size:13.5px" data-act="ai-org">✨ 답변 반영해서 다시 정리</button>` : ''}
+    </div>`;
 }
 
 /* 작업물 타일 */
@@ -589,6 +631,23 @@ main.addEventListener('click', e => {
   else if (act === 'ai-org') openOrganize(item);
   else if (act === 'draft') openDraft(item);
   else if (act === 'add-att') openAddAttachment(item);
+  else if (act.startsWith('fu-')) {
+    const box = el.closest('.fu'), f = box && item.followUps.find(x => x.id === box.dataset.fid);
+    if (act === 'fu-edit') { box.classList.add('editing'); const t = box.querySelector('textarea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+    else if (act === 'fu-cancel') { box.querySelector('textarea').value = f.a; box.classList.remove('editing'); }
+    else if (act === 'fu-save') {
+      f.a = box.querySelector('textarea').value.trim(); f.date = today();
+      item.updatedAt = Date.now(); save(); renderList(); toast(f.a ? '답변을 저장했어요' : '답변을 비웠어요');
+    }
+    else if (act === 'fu-del') {
+      if (!confirm('이 질문을 지울까요?' + (f.a ? ' 적어 둔 답변도 함께 지워져요.' : ''))) return;
+      item.followUps = item.followUps.filter(x => x.id !== f.id); save(); renderList();
+    }
+    else if (act === 'fu-add') {
+      const qq = prompt('추가할 질문을 적어 주세요'); if (!qq || !qq.trim()) return;
+      item.followUps.push({ id: uid(), q: qq.trim(), a: '', date: today() }); save(); renderList();
+    }
+  }
   else if (act === 'copy-draft') {
     const d = item.drafts.find(x => x.id === el.dataset.did);
     copyText((d.title ? d.title + '\n\n' : '') + d.body); toast('초안을 복사했어요');
@@ -781,6 +840,11 @@ const SYS_ORGANIZE = `당신은 한국 기업 채용 자기소개서를 10년 �
 - 사진·디자인 결과물: 무엇을 만들었는지, 어떤 형태였는지 확인하는 용도로만 쓰세요. 사진에 보이지 않는 내용(반응, 효과 등)은 추측하지 마세요.
 - 원문과 첨부 파일 내용이 다르면 원문을 우선하고, 다른 점을 missingQuestions에 질문으로 남기세요.
 
+## 사용자가 답한 질문 활용
+- [기존 소재 내용]의 followUpAnswers는 예전에 던진 질문에 사용자가 직접 쓴 답이에요. 원문과 같은 사실 근거로 보고 알맞은 칸(결과, 의도, 역할 등)에 반영하세요.
+- openQuestions는 아직 답하지 않은 질문이에요. missingQuestions에 같은 질문을 다시 내지 마세요.
+- missingQuestions에는 이미 답한 질문이나 openQuestions와 겹치지 않는 새 질문만 넣으세요. 새로 물어볼 것이 없으면 빈 배열도 괜찮아요.
+
 ## 칸별 작성 기준
 - title: 소재를 한눈에 알아볼 수 있는 이름. 무엇을 했는지가 드러나게. 25자 이내. (예: "예약 현황 관리 시트 구축")
 - period: 시작~끝, "2026.09 ~ 2026.11" 형식. 하루면 "2026.10.03". 모르면 "".
@@ -840,6 +904,10 @@ function itemForAI(it, withId) {
   o.tags = it.tags;
   o.entries = sortEntries(it.entries).map(({ id, ...rest }) => rest);
   if (it.attachments?.length) o.workFiles = it.attachments.map(a => a.name);
+  const answered = (it.followUps || []).filter(f => f.a);
+  if (answered.length) o.followUpAnswers = answered.map(f => ({ question: f.q, answer: f.a }));
+  const open = (it.followUps || []).filter(f => !f.a);
+  if (open.length) o.openQuestions = open.map(f => f.q);
   return o;
 }
 
@@ -1040,7 +1108,7 @@ function openOrganize(item) {
             ${e.intent ? `<p class="sub"><b>의도</b>${esc(e.intent)}</p>` : ''}
             ${e.difficulty ? `<p class="sub"><b>어려움·해결</b>${esc(e.difficulty)}</p>` : ''}
           </div></li>`).join('')}</ol>
-        ${r.missingQuestions.length ? `<div class="missing"><b>💡 더 적으면 좋은 정보</b> <span style="color:var(--sub);font-size:12.5px">(저장되지 않아요. 답을 원문에 추가해서 다시 정리해 보세요)</span>
+        ${r.missingQuestions.length ? `<div class="missing"><b>💡 더 적으면 좋은 정보</b> <span style="color:var(--sub);font-size:12.5px">([적용]하면 소재 카드의 "더 생각해 볼 점"에 남아서 답을 적을 수 있어요)</span>
           <ul>${r.missingQuestions.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}`;
     },
     apply(r) {
@@ -1058,6 +1126,11 @@ function openOrganize(item) {
         data.items.push(n); state.expanded.add(n.id);
         item = n;
       }
+      const tgt = getItem(item.id), seen = new Set(tgt.followUps.map(f => f.q.replace(/\s/g, '')));
+      (missingQuestions || []).forEach(qq => {
+        const k = qq.replace(/\s/g, '');
+        if (!seen.has(k)) { seen.add(k); tgt.followUps.push({ id: uid(), q: qq, a: '', date: today() }); }
+      });
       save(); state.view = 'list'; render(); toast('소재에 적용했어요');
       const toUpload = R.refs.filter(x => !x.removed && !x.fromSaved).map(x => x.file);
       if (toUpload.length && token && document.querySelector('#o-saveatt')?.checked) {
@@ -1413,6 +1486,12 @@ async function exportExcel(items, withDrafts) {
   const sA = items.flatMap(it => it.attachments.map(a => ({
     '소재': it.title, '이름': a.name, '종류': a.kind === 'link' ? '링크' : '파일', '주소': attURL(a), '추가한 날': a.addedAt || '',
   })));
+  const sF = items.flatMap(it => it.followUps.map(f => ({ '소재': it.title, '질문': f.q, '내 답변': f.a })));
+  if (sF.length) {
+    const wsF = XLSX.utils.json_to_sheet(sF);
+    wsF['!cols'] = [{ wch: 26 }, { wch: 50 }, { wch: 60 }];
+    XLSX.utils.book_append_sheet(wb, wsF, '더 생각해 볼 점');
+  }
   if (sA.length) {
     const wsA = XLSX.utils.json_to_sheet(sA);
     wsA['!cols'] = [{ wch: 26 }, { wch: 34 }, { wch: 8 }, { wch: 60 }, { wch: 12 }];
@@ -1444,6 +1523,7 @@ function exportPDF(items, withDrafts) {
       ${it.entries.length ? `<table class="p-table"><thead><tr><th style="width:15%">날짜</th><th style="width:35%">한 일</th><th>의도</th><th>어려웠던 점과 해결</th></tr></thead><tbody>
         ${sortEntries(it.entries).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.did)}${e.background ? '\n[배경] ' + esc(e.background) : ''}${e.reason ? '\n[이유] ' + esc(e.reason) : ''}</td><td>${esc(e.intent)}</td><td>${esc(e.difficulty)}</td></tr>`).join('')}
       </tbody></table>` : ''}
+      ${it.followUps.length ? `<div class="p-field" style="margin-top:12px"><b>더 생각해 볼 점</b><p>${it.followUps.map(f => `Q. ${esc(f.q)}\n${f.a ? 'A. ' + esc(f.a) : 'A. (아직 답하지 않음)'}`).join('\n\n')}</p></div>` : ''}
       ${it.attachments.length ? `<div class="p-field" style="margin-top:12px"><b>당시 작업물</b><p>${it.attachments.map(a => `· ${esc(a.name)}  ${esc(attURL(a))}`).join('\n')}</p></div>` : ''}
       ${withDrafts && it.drafts.length ? it.drafts.map(d => `<div class="p-field" style="margin-top:14px"><b>자소서 초안${d.question ? ' · Q. ' + esc(d.question) : ''}</b>${d.title ? `<p><strong>${esc(d.title)}</strong></p>` : ''}<p>${esc(d.body)}</p></div>`).join('') : ''}
     </div>`).join('');
