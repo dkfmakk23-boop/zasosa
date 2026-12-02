@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>자소서 소재 노트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer onload="window.__gisLoaded=true; window.onGisLoad && window.onGisLoad()"></script>
+<style>
+:root{
+  --bg:#f5f6fa; --card:#fff; --line:#e4e7ee; --line2:#eef0f5;
+  --text:#1d2130; --sub:#646b7a; --faint:#9aa1af;
+  --accent:#3b5bdb; --accent-d:#2f4ac0; --accent-soft:#edf2ff;
+  --danger:#e03131; --ok:#2b8a3e; --warn:#e8590c;
+  --radius:14px; --shadow:0 1px 2px rgba(20,30,60,.05),0 4px 14px rgba(20,30,60,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:8px 14px;transition:.15s}
+button:hover{border-color:#c9cedb;background:#fafbfd}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:var(--accent-d)}
+button.ghost{border-color:transparent;background:transparent}
+button.danger{color:var(--danger);border-color:#ffd6d6}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{font:inherit;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px;line-height:1.55}
+label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin:12px 0 5px}
+.hint{font-size:12.5px;color:var(--faint);margin-top:4px}
+
+/* 상단 */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 22px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.3px;margin-right:6px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.tabs button{border:none;background:transparent;padding:6px 14px;border-radius:9px;color:var(--sub);font-weight:600}
+.tabs button.on{background:#fff;color:var(--text);box-shadow:var(--shadow)}
+.top-actions{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.top-actions button{padding:7px 12px;font-size:14px}
+.sync{font-size:13px;border-radius:99px;padding:5px 12px}
+.sync.local{color:var(--sub)}
+.sync.ok{color:var(--ok);border-color:#c3ebcb;background:#f1fbf3}
+.sync.saving{color:var(--accent);border-color:#cdd8ff;background:var(--accent-soft)}
+.sync.warn{color:var(--warn);border-color:#ffd8bf;background:#fff4ec}
+
+main{max-width:1180px;margin:0 auto;padding:22px 22px 80px}
+
+/* 목록 도구 */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{padding-left:36px;height:42px}
+.search::before{content:"🔍";position:absolute;left:12px;top:10px;font-size:14px;opacity:.6}
+.toolbar button{height:42px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.chip{font-size:13px;padding:4px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--sub)}
+.chip.on{background:var(--text);border-color:var(--text);color:#fff}
+.count{font-size:13px;color:var(--faint);margin:-6px 0 12px}
+
+/* 카드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:#cdd3e0}
+.card.open{grid-column:1/-1;border-color:#c5cff5}
+.card-head{padding:18px 20px;cursor:pointer;user-select:none}
+.title-row{display:flex;align-items:flex-start;gap:10px}
+.title-row h3{margin:0;font-size:17.5px;font-weight:700;letter-spacing:-.3px;flex:1;line-height:1.4}
+.chev{color:var(--faint);transition:transform .2s;margin-top:2px}
+.card.open .chev{transform:rotate(180deg)}
+.meta{font-size:13px;color:var(--sub);margin-top:6px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:99px;font-weight:600}
+.preview-line{margin:10px 0 0;font-size:14px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.detail{border-top:1px solid var(--line2);padding:18px 20px 22px;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.detail-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.detail-actions button{font-size:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.field{background:#fafbfd;border:1px solid var(--line2);border-radius:12px;padding:13px 15px}
+.field h4{margin:0 0 5px;font-size:13px;color:var(--accent);font-weight:700}
+.field p{margin:0;white-space:pre-wrap;font-size:14.5px}
+.sec-title{font-size:15px;font-weight:700;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+.sec-title small{font-weight:500;color:var(--faint);font-size:13px}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.timeline li{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:#fff}
+.tdate{font-weight:700;font-size:13.5px;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:4px 8px;text-align:center;height:fit-content;font-variant-numeric:tabular-nums}
+.tdate.none{color:var(--faint);background:var(--bg);font-weight:500}
+.tbody p{margin:0;white-space:pre-wrap}
+.tbody .did{font-weight:600;font-size:14.5px}
+.tbody .sub{font-size:13.5px;color:#454b59;margin-top:6px;padding-left:10px;border-left:3px solid var(--line)}
+.tbody .sub b{color:var(--sub);font-weight:700;margin-right:6px}
+.empty-note{color:var(--faint);font-size:14px;padding:10px 0}
+details.drafts{margin-top:22px;border:1px solid var(--line2);border-radius:12px;padding:0 14px}
+details.drafts summary{padding:12px 0;font-weight:700;cursor:pointer}
+.draft{border-top:1px solid var(--line2);padding:12px 0}
+.dq{font-size:13px;color:var(--sub);font-weight:600}
+.dt{font-weight:700;margin:4px 0}
+.draft p{white-space:pre-wrap;margin:0;font-size:14.5px}
+.dmeta{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--faint);margin-top:8px;flex-wrap:wrap}
+.dmeta button{font-size:12.5px;padding:3px 9px}
+
+/* 빈 화면 */
+.welcome{background:#fff;border:1px dashed #cdd3e0;border-radius:var(--radius);padding:34px 26px;text-align:center}
+.welcome h2{margin:0 0 8px}
+.welcome ol{text-align:left;max-width:460px;margin:16px auto;color:var(--sub)}
+.welcome .row{justify-content:center}
+
+/* 문항 매칭 */
+.page-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h2{margin:0;font-size:21px}
+.page-head p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.page-head .primary{margin-left:auto}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px}
+.qtext{font-weight:700;font-size:16px;white-space:pre-wrap}
+.qmeta{font-size:13px;color:var(--faint);margin-top:4px}
+.analysis{background:var(--accent-soft);border-radius:10px;padding:10px 13px;font-size:14px;margin:12px 0;white-space:pre-wrap}
+.pick{border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin-top:8px}
+.pick-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rank{width:24px;height:24px;border-radius:50%;background:var(--text);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pick-title{font-weight:700;border:none;padding:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.pick p{margin:6px 0 0;font-size:14px;white-space:pre-wrap}
+.pick p b{color:var(--sub);margin-right:4px}
+
+/* 모달 */
+.overlay{position:fixed;inset:0;background:rgba(20,24,36,.42);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;animation:fade .15s}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:620px;padding:24px 24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.2);position:relative}
+.modal.wide{max-width:820px}
+.modal h2{margin:0 0 4px;font-size:20px}
+.modal .desc{color:var(--sub);margin:0 0 6px;font-size:14px}
+.modal .x{position:absolute;right:14px;top:14px;border:none;font-size:20px;padding:4px 10px;color:var(--faint)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--line2);flex-wrap:wrap}
+.modal-foot .left{margin-right:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tagpick{display:flex;gap:6px;flex-wrap:wrap}
+.tagpick button{font-size:13px;padding:4px 11px;border-radius:99px}
+.tagpick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.entry-row{border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:10px;background:#fafbfd}
+.entry-top{display:flex;gap:8px;align-items:flex-end}
+.entry-top > div{flex:1}
+.entry-top input[type=date]{max-width:200px}
+.entry-extra{display:none}
+.entry-row.extra .entry-extra{display:block}
+.linkbtn{border:none;background:none;color:var(--accent);padding:6px 0;font-size:13.5px;font-weight:600}
+.ai-buttons{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.ai-buttons button{flex:1;min-width:160px;padding:11px}
+.claude-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fffaf5}
+.claude-box ol{margin:0 0 8px;padding-left:20px;font-size:14px}
+.status{margin-top:12px;font-size:14px}
+.status.loading{color:var(--accent)}
+.status.err{color:var(--danger);white-space:pre-wrap}
+.preview-box{margin-top:16px;border:2px solid #cdd8ff;border-radius:14px;padding:16px;background:#fbfcff}
+.preview-label{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px}
+.preview-box h3{margin:0 0 4px}
+.missing{background:#fff7e6;border:1px solid #ffe2a8;border-radius:10px;padding:10px 13px;margin-top:12px;font-size:14px}
+.missing ul{margin:6px 0 0;padding-left:18px}
+.charcount{font-size:13px;color:var(--sub);margin-top:8px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #cdd8ff;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checklist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-top:10px}
+.checklist label{display:flex;gap:10px;align-items:center;font-weight:500;color:var(--text);font-size:14.5px;margin:8px 0;cursor:pointer}
+.checklist input{width:auto}
+.guide{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--sub);margin-top:8px}
+.guide a{color:var(--accent)}
+hr.sep{border:none;border-top:1px solid var(--line2);margin:20px 0 4px}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:#1d2130;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:fade .2s}
+
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block;font-size:11pt;color:#000}
+  .p-item{page-break-inside:auto;margin-bottom:26px}
+  .p-item h2{font-size:16pt;margin:0 0 2px}
+  .p-meta{color:#555;font-size:10pt;margin-bottom:10px}
+  .p-field{margin:8px 0}
+  .p-field b{display:block;font-size:10pt;color:#3b5bdb}
+  .p-field p{margin:2px 0 0;white-space:pre-wrap}
+  table.p-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:10pt}
+  .p-table th,.p-table td{border:1px solid #ccc;padding:5px 7px;vertical-align:top;text-align:left;white-space:pre-wrap}
+  .p-table th{background:#f0f2f7}
+  .p-break{page-break-after:always}
+}
+
+@media (max-width:640px){
+  .top{padding:10px 14px;gap:8px}
+  .brand{font-size:16px}
+  .top-actions{margin-left:0;width:100%}
+  main{padding:16px 12px 70px}
+  .grid{grid-template-columns:1fr}
+  .timeline li{grid-template-columns:1fr;gap:6px}
+  .tdate{width:fit-content}
+  .overlay{padding:0}
+  .modal{border-radius:0;min-height:100vh;padding:20px 16px 16px}
+  .grid2{grid-template-columns:1fr}
+  .page-head .primary{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">📒 자소서 소재 노트</div>
+  <nav class="tabs">
+    <button data-view="list">소재 목록</button>
+    <button data-view="match">문항 매칭</button>
+  </nav>
+  <div class="top-actions">
+    <button id="syncBadge" class="sync local">로컬 저장</button>
+    <button id="exportBtn">⬇ 내보내기</button>
+    <button id="settingsBtn">⚙ 설정</button>
+  </div>
+</header>
+
+<main id="main"></main>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* =========================================================
+   기본 설정
+   ========================================================= */
+const LS_DATA = 'jss-data-v1';
+const LS_CLIENT = 'jss-client-id';
+const LS_TOKEN = 'jss-token';
+const DRIVE_FILE_NAME = 'jasoseo-sojae-data.json';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+const COMPETENCIES = ['문제 해결','갈등 해결','협업·소통','주도성','기획력','분석력','실행력','창의성','꼼꼼함','고객 지향','디지털 활용','리더십','끈기','학습 능력','개선·효율화'];
+
+const GEMINI_MODELS = [
+  ['gemini-flash-latest','최신 Flash 자동 선택 (추천)'],
+  ['gemini-3.7-flash','Gemini 3.7 Flash'],
+  ['gemini-3.6-flash','Gemini 3.6 Flash'],
+  ['gemini-3.5-flash','Gemini 3.5 Flash'],
+  ['gemini-2.5-flash','Gemini 2.5 Flash'],
+];
+
+const FIELDS = [
+  ['background','배경','어떤 상황·맥락에서 생긴 일인지'],
+  ['reason','해야 했던 이유','무엇이 문제였고 왜 필요했는지'],
+  ['role','내 역할','내가 맡은 범위, 혼자/팀 중 무엇을 했는지'],
+  ['result','결과·성과','가능하면 숫자로 (시간, 횟수, 인원 등)'],
+  ['learned','배운 점','배운 것, 다음에 적용할 점'],
+];
+
+/* =========================================================
+   데이터
+   ========================================================= */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str = v => (typeof v === 'string' ? v : (v == null ? '' : String(v))).trim();
+
+function normalizeEntry(e) {
+  e = e || {};
+  return { id: e.id || uid(), date: str(e.date), did: str(e.did), intent: str(e.intent),
+           difficulty: str(e.difficulty), background: str(e.background), reason: str(e.reason) };
+}
+function normalizeItem(it) {
+  it = it || {};
+  const o = { id: it.id || uid(), title: str(it.title) || '제목 없는 소재', period: str(it.period),
+    tags: Array.isArray(it.tags) ? [...new Set(it.tags.map(str).filter(Boolean))] : [],
+    entries: Array.isArray(it.entries) ? it.entries.map(normalizeEntry) : [],
+    drafts: Array.isArray(it.drafts) ? it.drafts : [],
+    createdAt: it.createdAt || Date.now(), updatedAt: it.updatedAt || Date.now() };
+  FIELDS.forEach(([k]) => o[k] = str(it[k]));
+  return o;
+}
+function normalizeData(d) {
+  d = d || {};
+  return {
+    version: 1,
+    updatedAt: d.updatedAt || 0,
+    settings: Object.assign({ geminiKey: '', geminiModel: 'gemini-flash-latest' }, d.settings || {}),
+    items: Array.isArray(d.items) ? d.items.map(normalizeItem) : [],
+    questions: Array.isArray(d.questions) ? d.questions : [],
+  };
+}
+function loadLocal() {
+  try { return normalizeData(JSON.parse(localStorage.getItem(LS_DATA))); }
+  catch { return normalizeData(null); }
+}
+let data = loadLocal();
+
+function save() {
+  data.updatedAt = Date.now();
+  localStorage.setItem(LS_DATA, JSON.stringify(data));
+  scheduleSync();
+}
+const getItem = id => data.items.find(i => i.id === id);
+const sortEntries = arr => [...arr].sort((a, b) => {
+  if (!a.date && !b.date) return 0; if (!a.date) return 1; if (!b.date) return -1;
+  return a.date.localeCompare(b.date);
+});
+const fmtDate = d => d ? d.replace(/-/g, '.') : '';
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* =========================================================
+   화면 상태
+   ========================================================= */
+const state = { view: 'list', expanded: new Set(), search: '', tag: null };
+
+/* 태그 색 */
+const TAG_COLORS = [['#e7f5ff','#1971c2'],['#ebfbee','#2b8a3e'],['#fff4e6','#d9480f'],['#f3f0ff','#6741d9'],
+  ['#fff0f6','#c2255c'],['#e6fcf5','#0c8599'],['#fff9db','#e67700'],['#f8f0fc','#9c36b5']];
+function tagStyle(t) {
+  let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [bg, fg] = TAG_COLORS[h % TAG_COLORS.length];
+  return `background:${bg};color:${fg}`;
+}
+const tagHTML = tags => tags.map(t => `<span class="tag" style="${tagStyle(t)}">${esc(t)}</span>`).join('');
+
+/* =========================================================
+   그리기
+   ========================================================= */
+const main = document.getElementById('main');
+
+function render() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  if (state.view === 'list') renderList(); else renderMatch();
+}
+
+function itemText(it) {
+  return [it.title, it.period, ...it.tags, ...FIELDS.map(([k]) => it[k]),
+    ...it.entries.flatMap(e => [e.date, e.did, e.intent, e.difficulty, e.background, e.reason])].join(' ').toLowerCase();
+}
+
+function renderList() {
+  if (!data.items.length) {
+    main.innerHTML = `
+      <div class="welcome">
+        <h2>첫 소재를 정리해 볼까요?</h2>
+        <p style="color:var(--sub);margin:0">프로젝트·업무 하나가 소재 카드 하나예요.</p>
+        <ol>
+          <li><b>설정</b>에서 구글 클라이언트 ID와 Gemini API 키를 넣어 주세요.</li>
+          <li>오른쪽 위 <b>로컬 저장</b> 버튼을 눌러 구글 드라이브에 연결하세요.</li>
+          <li><b>AI로 소재 만들기</b>를 눌러 업무 관리에서 정리한 글을 붙여넣으세요.</li>
+        </ol>
+        <div class="row">
+          <button class="primary" data-act="ai-new">✨ AI로 소재 만들기</button>
+          <button data-act="new">+ 직접 만들기</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = state.search.trim().toLowerCase();
+  const tagCount = {};
+  data.items.forEach(it => it.tags.forEach(t => tagCount[t] = (tagCount[t] || 0) + 1));
+  const tags = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a]);
+  if (state.tag && !tagCount[state.tag]) state.tag = null;
+
+  let items = [...data.items].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (state.tag) items = items.filter(it => it.tags.includes(state.tag));
+  if (q) items = items.filter(it => itemText(it).includes(q));
+
+  main.innerHTML = `
+    <div class="toolbar">
+      <div class="search"><input id="searchInput" placeholder="소재, 내용, 역량으로 검색" value="${esc(state.search)}"></div>
+      <button class="primary" data-act="ai-new">✨ AI로 소재 만들기</button>
+      <button data-act="new">+ 직접 만들기</button>
+    </div>
+    ${tags.length ? `<div class="chips">
+      <button class="chip ${!state.tag ? 'on' : ''}" data-act="tag" data-tag="">전체</button>
+      ${tags.map(t => `<button class="chip ${state.tag === t ? 'on' : ''}" data-act="tag" data-tag="${esc(t)}">${esc(t)} ${tagCount[t]}</button>`).join('')}
+    </div>` : ''}
+    <div class="count">소재 ${items.length}개${(q || state.tag) ? ` (전체 ${data.items.length}개 중)` : ''}</div>
+    <div class="grid">${items.map(cardHTML).join('') || '<div class="empty-note">찾는 소재가 없어요.</div>'}</div>`;
+
+  const si = document.getElementById('searchInput');
+  si.addEventListener('input', e => {
+    state.search = e.target.value;
+    const pos = e.target.selectionStart;
+    renderList();
+    const n = document.getElementById('searchInput'); n.focus(); n.setSelectionRange(pos, pos);
+  });
+}
+
+function cardHTML(it) {
+  const open = state.expanded.has(it.id);
+  return `
+  <article class="card ${open ? 'open' : ''}" data-id="${it.id}" id="card-${it.id}">
+    <div class="card-head" data-act="toggle">
+      <div class="title-row"><h3>${esc(it.title)}</h3><span class="chev">▾</span></div>
+      <div class="meta">${it.period ? '📅 ' + esc(it.period) + ' · ' : ''}했던 일 ${it.entries.length}개${it.drafts.length ? ' · 초안 ' + it.drafts.length + '개' : ''}</div>
+      ${it.tags.length ? `<div class="tags">${tagHTML(it.tags)}</div>` : ''}
+      ${!open && (it.background || it.reason) ? `<p class="preview-line">${esc(it.background || it.reason)}</p>` : ''}
+    </div>
+    ${open ? detailHTML(it) : ''}
+  </article>`;
+}
+
+function detailHTML(it) {
+  const filled = FIELDS.filter(([k]) => it[k]);
+  const entries = sortEntries(it.entries);
+  return `
+  <div class="detail">
+    <div class="detail-actions">
+      <button data-act="edit">✏️ 수정</button>
+      <button data-act="ai-org">✨ AI 정리</button>
+      <button data-act="draft">📝 초안 쓰기</button>
+    </div>
+    ${filled.length ? `<div class="fields">${filled.map(([k, l]) => `
+      <section class="field"><h4>${l}</h4><p>${esc(it[k])}</p></section>`).join('')}</div>`
+      : `<div class="empty-note">아직 배경·이유·결과가 비어 있어요. [수정]이나 [AI 정리]로 채워 보세요.</div>`}
+
+    <div class="sec-title">했던 일 <small>${entries.length}개 · 날짜순</small></div>
+    ${entries.length ? `<ol class="timeline">${entries.map(e => `
+      <li>
+        <div class="tdate ${e.date ? '' : 'none'}">${e.date ? fmtDate(e.date) : '날짜 없음'}</div>
+        <div class="tbody">
+          <p class="did">${esc(e.did) || '<span style="color:var(--faint)">(내용 없음)</span>'}</p>
+          ${e.background ? `<p class="sub"><b>배경</b>${esc(e.background)}</p>` : ''}
+          ${e.reason ? `<p class="sub"><b>이유</b>${esc(e.reason)}</p>` : ''}
+          ${e.intent ? `<p class="sub"><b>의도</b>${esc(e.intent)}</p>` : ''}
+          ${e.difficulty ? `<p class="sub"><b>어려움·해결</b>${esc(e.difficulty)}</p>` : ''}
+        </div>
+      </li>`).join('')}</ol>` : `<div class="empty-note">아직 기록이 없어요.</div>`}
+
+    <div class="sec-title">추천 역량</div>
+    ${it.tags.length ? `<div class="tags">${tagHTML(it.tags)}</div>` : `<div class="empty-note">아직 없어요.</div>`}
+
+    ${it.drafts.length ? `
+    <details class="drafts">
+      <summary>📝 자소서 초안 ${it.drafts.length}개</summary>
+      ${[...it.drafts].reverse().map(d => `
+        <div class="draft">
+          ${d.question ? `<div class="dq">Q. ${esc(d.question)}</div>` : ''}
+          ${d.title ? `<div class="dt">${esc(d.title)}</div>` : ''}
+          <p>${esc(d.body)}</p>
+          <div class="dmeta">
+            <span>${d.body.length}자 · ${esc(d.date || '')} · ${esc(d.by || '')}</span>
+            <button data-act="copy-draft" data-did="${d.id}">복사</button>
+            <button class="danger" data-act="del-draft" data-did="${d.id}">삭제</button>
+          </div>
+        </div>`).join('')}
+    </details>` : ''}
+  </div>`;
+}
+
+function renderMatch() {
+  const qs = [...data.questions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  main.innerHTML = `
+    <div class="page-head">
+      <div><h2>문항 매칭</h2><p>자소서 문항을 넣으면 AI가 어울리는 소재를 골라 줘요.</p></div>
+      <button class="primary" data-act="new-q">+ 문항 넣고 추천받기</button>
+    </div>
+    ${qs.length ? qs.map(qHTML).join('') : `<div class="welcome"><p style="margin:0;color:var(--sub)">아직 등록한 문항이 없어요.<br>지원할 때 받은 문항을 넣어 보세요.</p></div>`}`;
+}
+
+function qHTML(q) {
+  return `
+  <div class="qcard" data-qid="${q.id}">
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1">
+        <div class="qtext">Q. ${esc(q.text)}</div>
+        <div class="qmeta">${[q.company, q.limit ? q.limit + '자' : '', q.date].filter(Boolean).map(esc).join(' · ')}</div>
+      </div>
+      <button class="ghost danger" data-act="del-q" style="padding:4px 8px">삭제</button>
+    </div>
+    ${q.analysis ? `<div class="analysis">${esc(q.analysis)}</div>` : ''}
+    ${(q.matches || []).length ? q.matches.map((m, i) => {
+      const it = getItem(m.itemId);
+      return `<div class="pick">
+        <div class="pick-head">
+          <span class="rank">${i + 1}</span>
+          ${it ? `<button class="pick-title" data-act="goto" data-item="${it.id}">${esc(it.title)}</button>` : `<span style="color:var(--faint)">(삭제된 소재)</span>`}
+          ${it ? `<button style="margin-left:auto;font-size:13px;padding:5px 10px" data-act="draft-q" data-item="${it.id}">📝 이 소재로 초안 쓰기</button>` : ''}
+        </div>
+        ${m.reason ? `<p><b>맞는 이유</b>${esc(m.reason)}</p>` : ''}
+        ${m.point ? `<p><b>활용 포인트</b>${esc(m.point)}</p>` : ''}
+      </div>`;
+    }).join('') : `<div class="empty-note">맞는 소재를 찾지 못했어요.</div>`}
+  </div>`;
+}
+
+/* =========================================================
+   클릭 처리
+   ========================================================= */
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.view = b.dataset.view; render(); window.scrollTo(0, 0);
+});
+
+main.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  const card = el.closest('.card'); const id = card && card.dataset.id;
+  const item = id && getItem(id);
+
+  if (act === 'toggle') {
+    state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id);
+    renderList();
+  }
+  else if (act === 'tag') { state.tag = el.dataset.tag || null; renderList(); }
+  else if (act === 'new') openEdit(null);
+  else if (act === 'edit') openEdit(item);
+  else if (act === 'ai-new') openOrganize(null);
+  else if (act === 'ai-org') openOrganize(item);
+  else if (act === 'draft') openDraft(item);
+  else if (act === 'copy-draft') {
+    const d = item.drafts.find(x => x.id === el.dataset.did);
+    copyText((d.title ? d.title + '\n\n' : '') + d.body); toast('초안을 복사했어요');
+  }
+  else if (act === 'del-draft') {
+    if (!confirm('이 초안을 삭제할까요?')) return;
+    item.drafts = item.drafts.filter(x => x.id !== el.dataset.did); save(); renderList();
+  }
+  else if (act === 'new-q') openMatch();
+  else if (act === 'del-q') {
+    if (!confirm('이 문항을 삭제할까요?')) return;
+    const qid = el.closest('.qcard').dataset.qid;
+    data.questions = data.questions.filter(q => q.id !== qid); save(); renderMatch();
+  }
+  else if (act === 'goto') {
+    const iid = el.dataset.item;
+    state.view = 'list'; state.search = ''; state.tag = null; state.expanded.add(iid); render();
+    setTimeout(() => document.getElementById('card-' + iid)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+  else if (act === 'draft-q') {
+    const q = data.questions.find(x => x.id === el.closest('.qcard').dataset.qid);
+    openDraft(getItem(el.dataset.item), q);
+  }
+});
+
+/* =========================================================
+   공통: 모달, 알림, 복사
+   ========================================================= */
+function openModal(html, opt = {}) {
+  const root = document.getElementById('modalRoot');
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `<div class="modal ${opt.wide ? 'wide' : ''}"><button class="x" data-close>✕</button>${html}</div>`;
+  root.appendChild(ov);
+  document.body.style.overflow = 'hidden';
+  ov.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(ov); });
+  return ov;
+}
+function closeModal(ov) {
+  ov.remove();
+  if (!document.querySelector('.overlay')) document.body.style.overflow = '';
+}
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.getElementById('toast').appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  fallbackCopy(text); return Promise.resolve();
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea'); ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+  ta.select(); try { document.execCommand('copy'); } catch {} ta.remove();
+}
+
+/* =========================================================
+   소재 직접 만들기 / 수정
+   ========================================================= */
+function entryRowHTML(e) {
+  e = e || normalizeEntry({ date: today() });
+  const extra = e.background || e.reason;
+  return `
+  <div class="entry-row ${extra ? 'extra' : ''}">
+    <div class="entry-top">
+      <div><label>날짜</label><input type="date" class="e-date" value="${esc(e.date)}"></div>
+      <button class="ghost danger e-del" type="button">삭제</button>
+    </div>
+    <label>한 일</label><textarea class="e-did" rows="2" placeholder="그날 한 구체적인 행동">${esc(e.did)}</textarea>
+    <label>의도 <span style="font-weight:400">(왜 이런 방식으로 했는지)</span></label><textarea class="e-intent" rows="2">${esc(e.intent)}</textarea>
+    <label>어려웠던 점과 해결</label><textarea class="e-diff" rows="2">${esc(e.difficulty)}</textarea>
+    <div class="entry-extra">
+      <label>배경 <span style="font-weight:400">(이 날만의 배경이 있을 때)</span></label><textarea class="e-bg" rows="2">${esc(e.background)}</textarea>
+      <label>이유</label><textarea class="e-reason" rows="2">${esc(e.reason)}</textarea>
+    </div>
+    <button class="linkbtn e-extra" type="button">${extra ? '' : '+ 배경/이유 추가'}</button>
+  </div>`;
+}
+
+function openEdit(item) {
+  const isNew = !item;
+  const it = item ? normalizeItem(JSON.parse(JSON.stringify(item))) : normalizeItem({ title: '' });
+  if (isNew) it.title = '';
+  const customTags = it.tags.filter(t => !COMPETENCIES.includes(t));
+  const ov = openModal(`
+    <h2>${isNew ? '새 소재 만들기' : '소재 수정'}</h2>
+    <div class="grid2">
+      <div><label>소재 제목 *</label><input id="f-title" value="${esc(it.title)}" placeholder="예: 예약 관리 시트 만들기"></div>
+      <div><label>기간</label><input id="f-period" value="${esc(it.period)}" placeholder="예: 2026.09 ~ 2026.11"></div>
+    </div>
+    ${FIELDS.map(([k, l, h]) => `<label>${l}</label><textarea id="f-${k}" rows="3" placeholder="${h}">${esc(it[k])}</textarea>`).join('')}
+
+    <label>추천 역량 <span style="font-weight:400">(3~5개 권장)</span></label>
+    <div class="tagpick" id="f-tags">${COMPETENCIES.map(t => `<button type="button" class="${it.tags.includes(t) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <input id="f-custom" style="margin-top:8px" placeholder="목록에 없는 역량은 직접 입력 (쉼표로 구분)" value="${esc(customTags.join(', '))}">
+
+    <hr class="sep">
+    <div class="sec-title" style="margin-top:10px">했던 일 <small>날짜별 기록</small></div>
+    <div id="f-entries">${sortEntries(it.entries).map(entryRowHTML).join('')}</div>
+    <button type="button" id="f-add" style="margin-top:10px;width:100%">+ 기록 추가</button>
+
+    <div class="modal-foot">
+      ${isNew ? '' : '<button class="danger left" id="f-delete">소재 삭제</button>'}
+      <button data-close>취소</button>
+      <button class="primary" id="f-save">저장</button>
+    </div>`, { wide: true });
+
+  const q = s => ov.querySelector(s);
+  q('#f-tags').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.classList.toggle('on'); });
+  q('#f-add').addEventListener('click', () => {
+    q('#f-entries').insertAdjacentHTML('beforeend', entryRowHTML(null));
+    q('#f-entries').lastElementChild.querySelector('.e-did').focus();
+  });
+  q('#f-entries').addEventListener('click', e => {
+    if (e.target.classList.contains('e-del')) {
+      const row = e.target.closest('.entry-row');
+      const hasText = [...row.querySelectorAll('textarea')].some(t => t.value.trim());
+      if (!hasText || confirm('이 기록을 삭제할까요?')) row.remove();
+    }
+    if (e.target.classList.contains('e-extra')) {
+      e.target.closest('.entry-row').classList.add('extra'); e.target.textContent = '';
+    }
+  });
+  if (!isNew) q('#f-delete').addEventListener('click', () => {
+    if (!confirm(`"${it.title}" 소재를 삭제할까요? 되돌릴 수 없어요.`)) return;
+    data.items = data.items.filter(x => x.id !== it.id); state.expanded.delete(it.id);
+    save(); closeModal(ov); render(); toast('삭제했어요');
+  });
+  q('#f-save').addEventListener('click', () => {
+    const title = q('#f-title').value.trim();
+    if (!title) { toast('소재 제목을 적어 주세요'); q('#f-title').focus(); return; }
+    const tags = [...q('#f-tags').querySelectorAll('button.on')].map(b => b.dataset.t)
+      .concat(q('#f-custom').value.split(',').map(s => s.trim()).filter(Boolean));
+    const entries = [...q('#f-entries').querySelectorAll('.entry-row')].map(r => normalizeEntry({
+      date: r.querySelector('.e-date').value, did: r.querySelector('.e-did').value,
+      intent: r.querySelector('.e-intent').value, difficulty: r.querySelector('.e-diff').value,
+      background: r.querySelector('.e-bg').value, reason: r.querySelector('.e-reason').value,
+    })).filter(e => e.did || e.intent || e.difficulty || e.background || e.reason);
+    const updated = Object.assign(it, { title, period: q('#f-period').value.trim(), tags: [...new Set(tags)], entries, updatedAt: Date.now() });
+    FIELDS.forEach(([k]) => updated[k] = q('#f-' + k).value.trim());
+    if (isNew) data.items.push(updated);
+    else data.items[data.items.findIndex(x => x.id === it.id)] = updated;
+    state.expanded.add(updated.id);
+    save(); closeModal(ov); state.view = 'list'; render(); toast('저장했어요');
+  });
+}
+
+/* =========================================================
+   AI 지시문
+   ========================================================= */
+const SYS_ORGANIZE = `당신은 한국 기업 채용 자기소개서를 10년 넘게 첨삭해 온 커리어 컨설턴트입니다. 사용자가 실제로 한 업무 기록을 자기소개서용 '소재 카드'로 정리하는 것이 임무입니다. 문장을 멋지게 꾸미는 것보다, 사실을 정확하고 자소서에 쓰기 좋게 구조화하는 것이 훨씬 중요합니다.
+
+## 반드시 지킬 원칙
+1. 사실만 사용: [기존 소재 내용]과 [업무 기록 원문]에 있는 사실만 씁니다. 원문에 없는 수치, 성과, 다른 사람의 반응, 사건을 절대 지어내지 마세요. 그럴듯한 추측도 금지입니다.
+2. 모르면 비우기: 원문으로 알 수 없는 칸은 빈 문자열("")로 두고, missingQuestions에 '이 정보를 적으면 자소서가 강해진다'는 질문을 남기세요.
+3. 통합: [기존 소재 내용]이 있으면 새 원문과 합쳐 하나의 완성본을 만듭니다. 기존 내용의 의미를 바꾸거나 빠뜨리지 말고, 겹치는 내용은 하나로 합치고, 새 정보로 보강하세요. 기존 날짜별 기록도 모두 유지하세요.
+4. 자소서 관점: 채용 담당자가 궁금해하는 '왜(이유·의도)'와 '어떻게(구체적 행동)'가 드러나게 정리하세요. 막연한 표현(열심히, 최선을 다해, 다양한, 적극적으로)은 원문에 근거가 있을 때만 구체적인 행동으로 바꾸고, 근거가 없으면 빼세요.
+5. 문체: 짧고 명확한 평서문 '~했다/~이었다' 체. 한 문장은 60자 안팎. 이모지와 과장 수식어 금지.
+
+## 칸별 작성 기준
+- title: 소재를 한눈에 알아볼 수 있는 이름. 무엇을 했는지가 드러나게. 25자 이내. (예: "예약 현황 관리 시트 구축")
+- period: 시작~끝, "2026.09 ~ 2026.11" 형식. 하루면 "2026.10.03". 모르면 "".
+- background: 어떤 조직·상황이었고 어떤 맥락에서 이 일이 생겼는지. 2~4문장.
+- reason: 해결해야 했던 문제나 필요성. 이 일을 하지 않으면 무엇이 불편하거나 손해였는지. 2~3문장.
+- role: 내가 맡은 범위와 위치(혼자 했는지, 팀에서 어떤 부분을 맡았는지), 결정을 어디까지 했는지. 1~3문장.
+- result: 결과와 성과. 원문에 수치(시간, 횟수, 인원, 비율, 금액)가 있으면 반드시 넣고, 없으면 원문 범위 안에서 정성적 결과(무엇이 가능해졌는지, 누가 어떻게 반응했는지). 2~3문장.
+- learned: 배운 점, 다음에 다르게 할 점, 앞으로의 일에 적용할 점. 1~3문장.
+- entries: 날짜별로 했던 일. 날짜 오름차순.
+  - date: "YYYY-MM-DD". 원문에 연도가 없으면 기간과 문맥으로 판단하고, 정말 모르면 "".
+  - did: 그날 한 구체적인 행동. 동사로 끝나게. 1~2문장.
+  - intent: 왜 그 방식을 택했는지(의도). 원문에 근거가 없으면 "".
+  - difficulty: 어려웠던 점과 어떻게 해결했는지. 없으면 "".
+  - background, reason: 그날만의 별도 배경·이유가 꼭 필요할 때만 채우고, 대부분은 "".
+  - 사소한 반복 업무는 합치고, 자소서에 쓸 만한 행동 위주로 남기세요. 같은 날짜의 일은 하나로 합쳐도 됩니다.
+- tags: 이 소재로 보여줄 수 있는 역량 3~5개, 강한 순서대로. 원문에 근거가 분명한 것만. 가능하면 다음 목록에서 고르세요: ${COMPETENCIES.join(', ')}
+- missingQuestions: 자소서에 쓰기에 부족한 정보를 채우기 위한 질문 2~5개. 구체적으로. (예: "시트를 쓰기 전과 후에 예약 확인에 걸리던 시간은 각각 어느 정도였나요?")
+
+## 출력 형식
+아래 JSON 하나만 출력하세요. 앞뒤에 설명을 붙이지 마세요.
+{"title":"","period":"","background":"","reason":"","role":"","result":"","learned":"","entries":[{"date":"","did":"","intent":"","difficulty":"","background":"","reason":""}],"tags":[],"missingQuestions":[]}`;
+
+const SYS_DRAFT = `당신은 한국 기업 채용 자기소개서 전문 첨삭가입니다. 주어진 '소재 카드'만 근거로 자기소개서 문항에 대한 답변 초안을 씁니다.
+
+## 원칙
+1. 사실만: 소재 카드에 없는 수치, 성과, 사건, 감정을 지어내지 마세요. 부족한 정보는 본문에 넣지 말고 note에 '보강하면 좋은 점'으로 적으세요.
+2. 문항 의도 먼저: 문항이 무엇을 확인하려는지(역량·태도)를 먼저 파악하고, 소재 중 그에 맞는 장면을 골라 중심에 두세요. 소재의 모든 내용을 다 넣으려 하지 마세요.
+3. 구조: 두괄식. 첫 문장에 핵심 메시지(무엇을 해서 어떤 결과를 냈는지, 또는 어떤 사람인지). 이어서 상황 → 해결할 과제 → 나의 행동과 그 의도 → 결과 → 배운 점과 입사 후 적용.
+4. 행동의 비중을 가장 크게: '왜 그 방식을 택했는지'(의도)를 한 번 이상 반드시 드러내세요.
+5. 문체: '~했습니다' 체. 상투적 표현(열정, 최선을 다해, 소통의 중요성을 깨달았습니다 등)과 과장 금지. 한 문장은 70자 안팎.
+6. 분량: 지정 글자 수(공백 포함)의 90~100%. 지정이 없으면 700자 안팎.
+7. 문항이 비어 있으면 '이 경험으로 보여줄 수 있는 핵심 역량'을 주제로 씁니다.
+
+## 출력 형식
+JSON 하나만 출력하세요. 앞뒤에 설명을 붙이지 마세요.
+{"title":"[소제목] 한 줄, 25자 이내","body":"본문. 문단은 빈 줄로 구분","note":"사실 확인이 필요한 부분이나 보강하면 좋은 정보. 없으면 빈 문자열"}`;
+
+const SYS_MATCH = `당신은 한국 기업 채용 자기소개서 전략가입니다. 사용자가 받은 자소서 문항에 가장 잘 맞는 소재를 사용자의 소재 목록에서 골라 줍니다.
+
+## 원칙
+1. 문항 분석: 문항이 확인하려는 핵심 역량과 평가 포인트를 먼저 짧게 정리하세요. 회사·직무 정보가 있으면 반영하세요.
+2. 근거 있는 선택: 소재의 실제 내용(행동·결과)에 문항이 요구하는 장면이 있을 때만 고르세요. 제목이나 태그만 비슷한 소재는 고르지 마세요.
+3. 최대 3개, 적합한 순서대로. 맞는 소재가 1~2개뿐이면 그만큼만 고르세요. 하나도 없으면 picks를 빈 배열로 두고, analysis에 어떤 경험을 새로 정리하면 좋을지 적으세요.
+4. reason: 왜 이 문항에 맞는지, 소재 속 구체적인 장면을 짚어서 2~3문장.
+5. point: 이 소재로 쓸 때 강조할 부분, 빼도 될 부분, 보강하면 좋은 정보. 2~3문장.
+6. itemId는 목록에 있는 id를 글자 그대로 쓰세요.
+
+## 출력 형식
+JSON 하나만 출력하세요. 앞뒤에 설명을 붙이지 마세요.
+{"analysis":"문항이 묻는 것, 2~3문장","picks":[{"itemId":"","reason":"","point":""}]}`;
+
+function itemForAI(it, withId) {
+  const o = {};
+  if (withId) o.id = it.id;
+  o.title = it.title; o.period = it.period;
+  FIELDS.forEach(([k]) => o[k] = it[k]);
+  o.tags = it.tags;
+  o.entries = sortEntries(it.entries).map(({ id, ...rest }) => rest);
+  return o;
+}
+
+/* =========================================================
+   AI 호출
+   ========================================================= */
+async function callGemini(system, user) {
+  const key = (data.settings.geminiKey || '').trim();
+  if (!key) throw new Error('설정에서 Gemini API 키를 먼저 넣어 주세요.');
+  const chosen = data.settings.geminiModel || 'gemini-flash-latest';
+  const models = [...new Set([chosen, ...GEMINI_MODELS.map(m => m[0])])];
+  let lastErr = '';
+  for (const model of models) {
+    let res;
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: 'user', parts: [{ text: user }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
+        }),
+      });
+    } catch (e) { throw new Error('인터넷 연결을 확인해 주세요.'); }
+    const json = await res.json().catch(() => ({}));
+    if (res.ok) {
+      const text = (json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+      if (!text) throw new Error('AI가 빈 답을 보냈어요. 다시 시도해 주세요.');
+      return { text, model };
+    }
+    const msg = json.error?.message || res.statusText;
+    if (res.status === 404 || res.status === 429 || /not found|not supported|quota/i.test(msg)) {
+      lastErr = res.status === 429 ? '무료 사용량이 잠시 꽉 찼어요. 1~2분 뒤 다시 시도하거나 Claude로 해 보세요.' : msg;
+      continue; // 다른 모델로 다시 시도
+    }
+    if (res.status === 400 && /api key/i.test(msg)) throw new Error('Gemini API 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.');
+    throw new Error('Gemini 오류: ' + msg);
+  }
+  throw new Error(lastErr || '사용할 수 있는 Gemini 모델을 찾지 못했어요.');
+}
+
+function parseJSON(text) {
+  let t = String(text || '').trim();
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) t = fence[1].trim();
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if (s === -1 || e === -1) throw new Error('답변에서 정리된 내용을 찾지 못했어요. 답변 전체를 복사했는지 확인해 주세요.');
+  try { return JSON.parse(t.slice(s, e + 1)); }
+  catch { throw new Error('답변 형식을 읽지 못했어요. 다시 시도해 주세요.'); }
+}
+
+/* 공통 AI 창: 입력 → (Gemini | Claude 복사) → 미리보기 → 적용 */
+function aiModal(cfg) {
+  const ov = openModal(`
+    <h2>${cfg.title}</h2>
+    <p class="desc">${cfg.desc}</p>
+    ${cfg.fieldsHTML}
+    <div class="ai-buttons">
+      <button class="primary" id="ai-gem">✨ Gemini로 하기</button>
+      <button id="ai-claude">Claude로 하기</button>
+    </div>
+    <div class="claude-box" id="ai-cbox" hidden>
+      <ol>
+        <li>지시문이 복사되고 Claude가 새 탭에서 열렸어요. 채팅창에 <b>붙여넣고 보내세요.</b></li>
+        <li>Claude 답변을 복사해서 아래 칸에 붙여넣고 <b>미리보기</b>를 누르세요.</li>
+      </ol>
+      <textarea id="ai-cans" rows="5" placeholder="Claude 답변 붙여넣기"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="ai-copy">지시문 다시 복사</button>
+        <button class="primary" id="ai-parse" style="margin-left:auto">미리보기</button>
+      </div>
+      <details style="margin-top:8px"><summary style="font-size:13px;color:var(--sub);cursor:pointer">복사가 안 됐다면 여기서 직접 복사하세요</summary>
+        <textarea id="ai-pview" rows="5" readonly style="margin-top:6px;font-size:12.5px"></textarea></details>
+    </div>
+    <div class="status" id="ai-status"></div>
+    <div id="ai-preview"></div>
+    <div class="modal-foot">
+      <button data-close>닫기</button>
+      <button class="primary" id="ai-apply" disabled>${cfg.applyLabel || '적용'}</button>
+    </div>`, { wide: true });
+
+  const q = s => ov.querySelector(s);
+  const status = q('#ai-status'), preview = q('#ai-preview'), apply = q('#ai-apply');
+  let result = null, fullPrompt = '';
+
+  const setStatus = (html, cls = '') => { status.className = 'status ' + cls; status.innerHTML = html; };
+  const show = (obj, by) => {
+    try { result = cfg.validate ? cfg.validate(obj) : obj; }
+    catch (e) { setStatus(esc(e.message), 'err'); return; }
+    result.__by = by;
+    preview.innerHTML = `<div class="preview-box"><div class="preview-label">미리보기 · 확인하고 [${cfg.applyLabel || '적용'}]을 눌러야 저장돼요</div>${cfg.renderPreview(result)}</div>`;
+    apply.disabled = false;
+    setStatus('');
+    preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const getPrompt = () => { try { return cfg.getPrompt(ov); } catch (e) { toast(e.message); return null; } };
+
+  q('#ai-gem').addEventListener('click', async () => {
+    const p = getPrompt(); if (!p) return;
+    const btn = q('#ai-gem'); btn.disabled = true; apply.disabled = true;
+    setStatus('<span class="spinner"></span>Gemini가 정리하고 있어요. 길면 30초쯤 걸려요…', 'loading');
+    try {
+      const { text, model } = await callGemini(p.system, p.user);
+      show(parseJSON(text), 'Gemini (' + model + ')');
+    } catch (e) { setStatus(esc(e.message), 'err'); }
+    btn.disabled = false;
+  });
+  q('#ai-claude').addEventListener('click', () => {
+    const p = getPrompt(); if (!p) return;
+    fullPrompt = `${p.system}\n\n---\n\n${p.user}\n\n---\n위 형식의 JSON을 코드블록 하나로만 답해 주세요.`;
+    copyText(fullPrompt);
+    window.open('https://claude.ai/new', '_blank');
+    q('#ai-cbox').hidden = false; q('#ai-pview').value = fullPrompt;
+    toast('지시문을 복사했어요. Claude에 붙여넣으세요');
+  });
+  q('#ai-copy').addEventListener('click', () => {
+    const p = getPrompt(); if (!p) return;
+    fullPrompt = `${p.system}\n\n---\n\n${p.user}\n\n---\n위 형식의 JSON을 코드블록 하나로만 답해 주세요.`;
+    q('#ai-pview').value = fullPrompt; copyText(fullPrompt); toast('다시 복사했어요');
+  });
+  q('#ai-parse').addEventListener('click', () => {
+    try { show(parseJSON(q('#ai-cans').value), 'Claude'); }
+    catch (e) { setStatus(esc(e.message), 'err'); }
+  });
+  apply.addEventListener('click', () => {
+    if (!result) return;
+    cfg.apply(result);
+    closeModal(ov);
+  });
+  return ov;
+}
+
+/* ---------- 1) AI 소재 정리 ---------- */
+function openOrganize(item) {
+  aiModal({
+    title: item ? `✨ AI 정리 · ${esc(item.title)}` : '✨ AI로 소재 만들기',
+    desc: item
+      ? '새로 붙여넣은 글과 지금 소재 내용을 합쳐서 다시 정리해요. 기존 내용은 유지돼요.'
+      : '업무 관리에서 정리한 글을 통째로 붙여넣으면 칸별로 나눠 소재 카드를 만들어 줘요.',
+    fieldsHTML: `
+      <label>업무 기록 원문 ${item ? '(추가할 내용, 비워 두면 기존 내용만 다듬어요)' : '*'}</label>
+      <textarea id="o-text" rows="10" placeholder="업무 일지, 주간 회고, 메모 등을 그대로 붙여넣으세요"></textarea>
+      <label>추가 요청 (선택)</label>
+      <input id="o-extra" placeholder="예: 협업 경험이 잘 드러나게 정리해 줘">`,
+    getPrompt(ov) {
+      const text = ov.querySelector('#o-text').value.trim();
+      const extra = ov.querySelector('#o-extra').value.trim();
+      if (!item && !text) throw new Error('업무 기록 원문을 붙여넣어 주세요.');
+      const user = `[오늘 날짜]\n${today()}\n\n[기존 소재 내용]\n${item ? JSON.stringify(itemForAI(item), null, 1) : '(없음, 새 소재)'}\n\n[업무 기록 원문]\n${text || '(추가 원문 없음. 기존 내용을 기준에 맞게 다듬기만 하세요.)'}${extra ? `\n\n[사용자 추가 요청]\n${extra}` : ''}`;
+      return { system: SYS_ORGANIZE, user };
+    },
+    validate(obj) {
+      if (!obj || typeof obj !== 'object' || (!obj.title && !obj.entries)) throw new Error('정리 결과가 비어 있어요. 다시 시도해 주세요.');
+      const n = normalizeItem(obj);
+      n.missingQuestions = Array.isArray(obj.missingQuestions) ? obj.missingQuestions.map(str).filter(Boolean) : [];
+      return n;
+    },
+    renderPreview(r) {
+      return `
+        <h3>${esc(r.title)}</h3>
+        <div class="meta">${r.period ? '📅 ' + esc(r.period) : ''}</div>
+        ${r.tags.length ? `<div class="tags">${tagHTML(r.tags)}</div>` : ''}
+        <div class="fields" style="margin-top:14px">${FIELDS.map(([k, l]) => `
+          <section class="field"><h4>${l}</h4><p>${r[k] ? esc(r[k]) : '<span style="color:var(--faint)">(비어 있음)</span>'}</p></section>`).join('')}</div>
+        <div class="sec-title">했던 일 <small>${r.entries.length}개</small></div>
+        <ol class="timeline">${sortEntries(r.entries).map(e => `
+          <li><div class="tdate ${e.date ? '' : 'none'}">${e.date ? fmtDate(e.date) : '날짜 없음'}</div>
+          <div class="tbody"><p class="did">${esc(e.did)}</p>
+            ${e.background ? `<p class="sub"><b>배경</b>${esc(e.background)}</p>` : ''}
+            ${e.reason ? `<p class="sub"><b>이유</b>${esc(e.reason)}</p>` : ''}
+            ${e.intent ? `<p class="sub"><b>의도</b>${esc(e.intent)}</p>` : ''}
+            ${e.difficulty ? `<p class="sub"><b>어려움·해결</b>${esc(e.difficulty)}</p>` : ''}
+          </div></li>`).join('')}</ol>
+        ${r.missingQuestions.length ? `<div class="missing"><b>💡 더 적으면 좋은 정보</b> <span style="color:var(--sub);font-size:12.5px">(저장되지 않아요. 답을 원문에 추가해서 다시 정리해 보세요)</span>
+          <ul>${r.missingQuestions.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}`;
+    },
+    apply(r) {
+      const { missingQuestions, __by, ...clean } = r;
+      if (item) {
+        const target = getItem(item.id);
+        Object.assign(target, {
+          title: clean.title, period: clean.period, tags: clean.tags.slice(0, 6),
+          entries: clean.entries, updatedAt: Date.now(),
+        });
+        FIELDS.forEach(([k]) => target[k] = clean[k]);
+        state.expanded.add(target.id);
+      } else {
+        const n = normalizeItem({ ...clean, id: uid(), tags: clean.tags.slice(0, 6), createdAt: Date.now() });
+        data.items.push(n); state.expanded.add(n.id);
+      }
+      save(); state.view = 'list'; render(); toast('소재에 적용했어요');
+    },
+  });
+}
+
+/* ---------- 2) 자소서 초안 ---------- */
+function openDraft(item, question) {
+  aiModal({
+    title: `📝 초안 쓰기 · ${esc(item.title)}`,
+    desc: '이 소재 내용만 근거로 자소서 답변 초안을 써요. 없는 사실은 지어내지 않게 지시해 뒀어요.',
+    applyLabel: '초안 저장',
+    fieldsHTML: `
+      <label>자소서 문항</label>
+      <textarea id="d-q" rows="3" placeholder="예: 예상치 못한 문제를 주도적으로 해결한 경험을 쓰시오. (비워 두면 이 소재의 핵심 역량으로 써요)">${esc(question?.text || '')}</textarea>
+      <div class="grid2">
+        <div><label>글자 수 (공백 포함)</label><input id="d-limit" type="number" min="100" step="50" value="${esc(question?.limit || 700)}"></div>
+        <div><label>회사·직무 (선택)</label><input id="d-company" value="${esc(question?.company || '')}" placeholder="예: OO재단 청년사업팀"></div>
+      </div>
+      <label>추가 요청 (선택)</label>
+      <input id="d-extra" placeholder="예: 결과보다 과정을 강조해 줘">`,
+    getPrompt(ov) {
+      const qt = ov.querySelector('#d-q').value.trim();
+      const limit = parseInt(ov.querySelector('#d-limit').value, 10) || 700;
+      const company = ov.querySelector('#d-company').value.trim();
+      const extra = ov.querySelector('#d-extra').value.trim();
+      const user = `[자소서 문항]\n${qt || '(문항 없음)'}\n\n[글자 수]\n${limit}자 (공백 포함)${company ? `\n\n[지원 회사·직무]\n${company}` : ''}${extra ? `\n\n[사용자 추가 요청]\n${extra}` : ''}\n\n[소재 카드]\n${JSON.stringify(itemForAI(getItem(item.id)), null, 1)}`;
+      return { system: SYS_DRAFT, user };
+    },
+    validate(obj) {
+      if (!obj || !str(obj.body)) throw new Error('초안이 비어 있어요. 다시 시도해 주세요.');
+      return { title: str(obj.title), body: str(obj.body), note: str(obj.note) };
+    },
+    renderPreview(r) {
+      const lim = parseInt(document.querySelector('#d-limit')?.value, 10) || 0;
+      const n = r.body.length, nn = r.body.replace(/\s/g, '').length;
+      return `
+        ${r.title ? `<h3>${esc(r.title)}</h3>` : ''}
+        <p style="white-space:pre-wrap;margin:8px 0 0">${esc(r.body)}</p>
+        <div class="charcount">공백 포함 ${n}자 · 공백 제외 ${nn}자${lim ? ` · 목표 ${lim}자` : ''}</div>
+        ${r.note ? `<div class="missing"><b>💡 확인·보강하면 좋은 점</b><p style="margin:4px 0 0;white-space:pre-wrap">${esc(r.note)}</p></div>` : ''}
+        <div class="row" style="margin-top:10px"><button type="button" onclick="copyText(${esc(JSON.stringify((r.title ? r.title + '\n\n' : '') + r.body))});toast('복사했어요')">복사</button></div>`;
+    },
+    apply(r) {
+      const ov = document.querySelector('.overlay:last-child');
+      const target = getItem(item.id);
+      target.drafts.push({
+        id: uid(), question: ov.querySelector('#d-q').value.trim(),
+        limit: parseInt(ov.querySelector('#d-limit').value, 10) || null,
+        title: r.title, body: r.body, note: r.note, by: r.__by, date: today(),
+      });
+      target.updatedAt = Date.now();
+      state.expanded.add(target.id);
+      save(); render(); toast('초안을 저장했어요 (소재 카드 맨 아래)');
+    },
+  });
+}
+
+/* ---------- 3) 문항 매칭 ---------- */
+function openMatch() {
+  if (!data.items.length) { toast('먼저 소재를 하나 이상 만들어 주세요'); return; }
+  aiModal({
+    title: '🎯 문항에 맞는 소재 찾기',
+    desc: `소재 ${data.items.length}개 중에서 이 문항에 가장 잘 맞는 소재를 최대 3개 골라 줘요.`,
+    applyLabel: '문항 저장',
+    fieldsHTML: `
+      <label>자소서 문항 *</label>
+      <textarea id="m-q" rows="3" placeholder="예: 갈등 상황에서 상대를 설득해 문제를 해결한 경험을 쓰시오."></textarea>
+      <div class="grid2">
+        <div><label>회사·직무 (선택)</label><input id="m-company" placeholder="예: OO재단 청년사업팀"></div>
+        <div><label>글자 수 (선택)</label><input id="m-limit" type="number" min="100" step="50" placeholder="예: 800"></div>
+      </div>`,
+    getPrompt(ov) {
+      const qt = ov.querySelector('#m-q').value.trim();
+      if (!qt) throw new Error('자소서 문항을 적어 주세요.');
+      const company = ov.querySelector('#m-company').value.trim();
+      const user = `[자소서 문항]\n${qt}${company ? `\n\n[지원 회사·직무]\n${company}` : ''}\n\n[소재 목록]\n${JSON.stringify(data.items.map(it => itemForAI(it, true)), null, 1)}`;
+      return { system: SYS_MATCH, user };
+    },
+    validate(obj) {
+      if (!obj || typeof obj !== 'object') throw new Error('결과가 비어 있어요. 다시 시도해 주세요.');
+      const picks = (Array.isArray(obj.picks) ? obj.picks : [])
+        .map(p => ({ itemId: str(p.itemId), reason: str(p.reason), point: str(p.point) }))
+        .filter(p => getItem(p.itemId)).slice(0, 3);
+      return { analysis: str(obj.analysis), picks };
+    },
+    renderPreview(r) {
+      return `
+        ${r.analysis ? `<div class="analysis" style="margin-top:0"><b>문항 분석</b>\n${esc(r.analysis)}</div>` : ''}
+        ${r.picks.length ? r.picks.map((p, i) => `
+          <div class="pick"><div class="pick-head"><span class="rank">${i + 1}</span><b>${esc(getItem(p.itemId).title)}</b></div>
+          ${p.reason ? `<p><b>맞는 이유</b>${esc(p.reason)}</p>` : ''}
+          ${p.point ? `<p><b>활용 포인트</b>${esc(p.point)}</p>` : ''}</div>`).join('')
+          : '<div class="empty-note">이 문항에 딱 맞는 소재를 찾지 못했어요.</div>'}`;
+    },
+    apply(r) {
+      const ov = document.querySelector('.overlay:last-child');
+      data.questions.push({
+        id: uid(), text: ov.querySelector('#m-q').value.trim(),
+        company: ov.querySelector('#m-company').value.trim(),
+        limit: parseInt(ov.querySelector('#m-limit').value, 10) || null,
+        analysis: r.analysis, matches: r.picks, by: r.__by, date: today(), createdAt: Date.now(),
+      });
+      save(); state.view = 'match'; render(); toast('문항을 저장했어요');
+    },
+  });
+}
+
+/* =========================================================
+   내보내기 (엑셀 / PDF)
+   ========================================================= */
+document.getElementById('exportBtn').addEventListener('click', () => {
+  if (!data.items.length) { toast('내보낼 소재가 아직 없어요'); return; }
+  const items = [...data.items].sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+  const ov = openModal(`
+    <h2>⬇ 내보내기</h2>
+    <p class="desc">내보낼 소재를 고르세요.</p>
+    <div class="row"><label style="margin:0;display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" id="x-all" checked style="width:auto"> 전체 선택</label></div>
+    <div class="checklist">${items.map(it => `<label><input type="checkbox" class="x-item" value="${it.id}" checked> ${esc(it.title)} <span style="color:var(--faint);font-size:12.5px">${esc(it.period)}</span></label>`).join('')}</div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--text);font-weight:500"><input type="checkbox" id="x-drafts" checked style="width:auto"> 자소서 초안도 포함</label>
+    <div class="guide">PDF는 인쇄 창이 열리면 <b>대상(프린터)</b>을 <b>"PDF로 저장"</b>으로 바꿔서 저장하세요. 휴대폰에선 공유 → 인쇄 → PDF로 저장할 수 있어요.</div>
+    <div class="modal-foot">
+      <button data-close>닫기</button>
+      <button id="x-pdf">PDF로 저장</button>
+      <button class="primary" id="x-xlsx">엑셀로 저장</button>
+    </div>`);
+  const q = s => ov.querySelector(s);
+  q('#x-all').addEventListener('change', e => ov.querySelectorAll('.x-item').forEach(c => c.checked = e.target.checked));
+  const picked = () => [...ov.querySelectorAll('.x-item:checked')].map(c => getItem(c.value)).filter(Boolean);
+  q('#x-xlsx').addEventListener('click', async () => {
+    const sel = picked(); if (!sel.length) return toast('소재를 하나 이상 골라 주세요');
+    try { await exportExcel(sel, q('#x-drafts').checked); toast('엑셀 파일을 저장했어요'); }
+    catch (e) { toast('엑셀 만들기에 실패했어요. 인터넷 연결을 확인해 주세요'); }
+  });
+  q('#x-pdf').addEventListener('click', () => {
+    const sel = picked(); if (!sel.length) return toast('소재를 하나 이상 골라 주세요');
+    exportPDF(sel, q('#x-drafts').checked);
+  });
+});
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+async function exportExcel(items, withDrafts) {
+  if (!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+  const wb = XLSX.utils.book_new();
+  const s1 = items.map(it => {
+    const r = { '소재': it.title, '기간': it.period, '추천 역량': it.tags.join(', ') };
+    FIELDS.forEach(([k, l]) => r[l] = it[k]);
+    return r;
+  });
+  const ws1 = XLSX.utils.json_to_sheet(s1);
+  ws1['!cols'] = [{ wch: 26 }, { wch: 20 }, { wch: 26 }, ...FIELDS.map(() => ({ wch: 50 }))];
+  XLSX.utils.book_append_sheet(wb, ws1, '소재');
+
+  const s2 = items.flatMap(it => sortEntries(it.entries).map(e => ({
+    '소재': it.title, '날짜': fmtDate(e.date), '한 일': e.did, '의도': e.intent,
+    '어려웠던 점과 해결': e.difficulty, '배경': e.background, '이유': e.reason,
+  })));
+  const ws2 = XLSX.utils.json_to_sheet(s2.length ? s2 : [{ '소재': '', '날짜': '', '한 일': '' }]);
+  ws2['!cols'] = [{ wch: 26 }, { wch: 12 }, { wch: 50 }, { wch: 40 }, { wch: 40 }, { wch: 30 }, { wch: 30 }];
+  XLSX.utils.book_append_sheet(wb, ws2, '했던 일');
+
+  if (withDrafts) {
+    const s3 = items.flatMap(it => it.drafts.map(d => ({
+      '소재': it.title, '문항': d.question, '소제목': d.title, '초안': d.body, '글자 수': d.body.length, '작성일': d.date, 'AI': d.by,
+    })));
+    if (s3.length) {
+      const ws3 = XLSX.utils.json_to_sheet(s3);
+      ws3['!cols'] = [{ wch: 26 }, { wch: 40 }, { wch: 26 }, { wch: 80 }, { wch: 8 }, { wch: 12 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, ws3, '자소서 초안');
+    }
+  }
+  XLSX.writeFile(wb, `자소서소재_${today()}.xlsx`);
+}
+
+function exportPDF(items, withDrafts) {
+  const area = document.getElementById('printArea');
+  area.innerHTML = `<h1 style="font-size:20pt;margin:0 0 4px">자소서 소재 노트</h1>
+    <div class="p-meta">${today()} · 소재 ${items.length}개</div><hr>` +
+    items.map((it, idx) => `
+    <div class="p-item ${idx < items.length - 1 ? 'p-break' : ''}">
+      <h2>${esc(it.title)}</h2>
+      <div class="p-meta">${esc(it.period)}${it.tags.length ? ' · 역량: ' + esc(it.tags.join(', ')) : ''}</div>
+      ${FIELDS.filter(([k]) => it[k]).map(([k, l]) => `<div class="p-field"><b>${l}</b><p>${esc(it[k])}</p></div>`).join('')}
+      ${it.entries.length ? `<table class="p-table"><thead><tr><th style="width:15%">날짜</th><th style="width:35%">한 일</th><th>의도</th><th>어려웠던 점과 해결</th></tr></thead><tbody>
+        ${sortEntries(it.entries).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.did)}${e.background ? '\n[배경] ' + esc(e.background) : ''}${e.reason ? '\n[이유] ' + esc(e.reason) : ''}</td><td>${esc(e.intent)}</td><td>${esc(e.difficulty)}</td></tr>`).join('')}
+      </tbody></table>` : ''}
+      ${withDrafts && it.drafts.length ? it.drafts.map(d => `<div class="p-field" style="margin-top:14px"><b>자소서 초안${d.question ? ' · Q. ' + esc(d.question) : ''}</b>${d.title ? `<p><strong>${esc(d.title)}</strong></p>` : ''}<p>${esc(d.body)}</p></div>`).join('') : ''}
+    </div>`).join('');
+  setTimeout(() => window.print(), 100);
+}
+
+/* =========================================================
+   설정
+   ========================================================= */
+document.getElementById('settingsBtn').addEventListener('click', openSettings);
+
+function openSettings() {
+  const cid = localStorage.getItem(LS_CLIENT) || '';
+  const curModel = data.settings.geminiModel || 'gemini-flash-latest';
+  const isPreset = GEMINI_MODELS.some(m => m[0] === curModel);
+  const ov = openModal(`
+    <h2>⚙ 설정</h2>
+
+    <div class="sec-title" style="margin-top:14px">구글 드라이브 연결</div>
+    <label>구글 클라이언트 ID</label>
+    <input id="s-cid" value="${esc(cid)}" placeholder="xxxx.apps.googleusercontent.com">
+    <div class="guide">
+      하루 관리 앱에서 쓰던 클라이언트 ID를 그대로 넣어도 돼요. 같은 깃허브 주소(아이디.github.io)에 올리면 콘솔에서 따로 바꿀 것이 없어요.<br>
+      데이터는 드라이브에 <b>${DRIVE_FILE_NAME}</b>라는 별도 파일로 저장돼서 하루 관리 앱과 섞이지 않아요.
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="s-connect" class="primary">${token ? '드라이브 다시 연결' : '구글 드라이브 연결'}</button>
+      ${token ? '<button id="s-disconnect">연결 해제</button>' : ''}
+    </div>
+
+    <div class="sec-title">AI (Gemini)</div>
+    <label>Gemini API 키</label>
+    <div class="row" style="flex-wrap:nowrap"><input id="s-key" type="password" value="${esc(data.settings.geminiKey)}" placeholder="AIza..."><button id="s-show" type="button" style="white-space:nowrap">보기</button></div>
+    <div class="guide"><a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>에서 무료로 받을 수 있어요. 드라이브에 함께 저장돼서 휴대폰에서도 다시 넣을 필요가 없어요.</div>
+    <label>모델</label>
+    <select id="s-model">
+      ${GEMINI_MODELS.map(([v, l]) => `<option value="${v}" ${curModel === v ? 'selected' : ''}>${l}</option>`).join('')}
+      <option value="__custom" ${isPreset ? '' : 'selected'}>직접 입력</option>
+    </select>
+    <input id="s-custom" style="margin-top:8px;${isPreset ? 'display:none' : ''}" value="${isPreset ? '' : esc(curModel)}" placeholder="모델 이름 (예: gemini-3.7-flash)">
+    <div class="hint">고른 모델이 안 되면 목록의 다른 모델로 자동으로 다시 시도해요.</div>
+
+    <div class="sec-title">백업</div>
+    <div class="row">
+      <button id="s-backup">백업 파일 받기</button>
+      <button id="s-restore">백업 파일 불러오기</button>
+      <input type="file" id="s-file" accept=".json,application/json" hidden>
+    </div>
+    <div class="hint">드라이브 연결과 별개로 내 컴퓨터에 한 번씩 받아 두면 안전해요. (API 키는 빼고 저장돼요)</div>
+
+    <div class="modal-foot">
+      <button data-close>닫기</button>
+      <button class="primary" id="s-save">저장</button>
+    </div>`);
+  const q = s => ov.querySelector(s);
+  q('#s-model').addEventListener('change', e => q('#s-custom').style.display = e.target.value === '__custom' ? '' : 'none');
+  q('#s-show').addEventListener('click', () => { const k = q('#s-key'); k.type = k.type === 'password' ? 'text' : 'password'; });
+  const persist = () => {
+    const newCid = q('#s-cid').value.trim();
+    if (newCid !== (localStorage.getItem(LS_CLIENT) || '')) { localStorage.setItem(LS_CLIENT, newCid); tokenClient = null; }
+    const model = q('#s-model').value === '__custom' ? (q('#s-custom').value.trim() || 'gemini-flash-latest') : q('#s-model').value;
+    data.settings.geminiKey = q('#s-key').value.trim();
+    data.settings.geminiModel = model;
+    save();
+  };
+  q('#s-save').addEventListener('click', () => { persist(); closeModal(ov); toast('설정을 저장했어요'); });
+  q('#s-connect').addEventListener('click', () => { persist(); closeModal(ov); connectDrive(); });
+  q('#s-disconnect')?.addEventListener('click', () => {
+    if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token, () => {});
+    token = null; driveFileId = null; localStorage.removeItem(LS_TOKEN); setSync('local');
+    closeModal(ov); toast('연결을 해제했어요. 이 기기에는 그대로 남아 있어요');
+  });
+  q('#s-backup').addEventListener('click', () => {
+    const copy = JSON.parse(JSON.stringify(data)); copy.settings.geminiKey = '';
+    const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `자소서소재_백업_${today()}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  q('#s-restore').addEventListener('click', () => q('#s-file').click());
+  q('#s-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const d = normalizeData(JSON.parse(await f.text()));
+      if (!confirm(`백업의 소재 ${d.items.length}개, 문항 ${d.questions.length}개로 지금 내용을 바꿀까요?`)) return;
+      d.settings.geminiKey = d.settings.geminiKey || data.settings.geminiKey;
+      data = d; save(); closeModal(ov); render(); toast('백업을 불러왔어요');
+    } catch { toast('백업 파일을 읽지 못했어요'); }
+  });
+}
+
+/* =========================================================
+   구글 드라이브 연동
+   ========================================================= */
+let token = null, tokenClient = null, driveFileId = null, syncTimer = null, pushing = false;
+const syncBadge = document.getElementById('syncBadge');
+
+function setSync(s) {
+  const map = {
+    local: ['local', '로컬 저장 · 드라이브 연결'],
+    ok: ['ok', '✓ 드라이브 동기화됨'],
+    saving: ['saving', '저장 중…'],
+    expired: ['warn', '⟳ 다시 연결 필요'],
+    error: ['warn', '⚠ 동기화 실패 · 다시 시도'],
+  }[s];
+  syncBadge.className = 'sync ' + map[0]; syncBadge.textContent = map[1]; syncBadge.dataset.state = s;
+}
+syncBadge.addEventListener('click', () => {
+  const s = syncBadge.dataset.state;
+  if (s === 'ok') { pullDrive().then(() => toast('드라이브에서 최신 내용을 불러왔어요')); return; }
+  if (s === 'error' && token) { pushDrive(); return; }
+  connectDrive();
+});
+
+function ensureTokenClient() {
+  const cid = localStorage.getItem(LS_CLIENT);
+  if (!cid) return false;
+  if (!window.google?.accounts?.oauth2) return false;
+  if (!tokenClient) {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: cid, scope: DRIVE_SCOPE,
+      callback: async resp => {
+        if (resp.error) { toast('구글 연결에 실패했어요: ' + resp.error); setSync(token ? 'ok' : 'local'); return; }
+        token = resp.access_token;
+        localStorage.setItem(LS_TOKEN, JSON.stringify({ t: token, exp: Date.now() + ((resp.expires_in || 3600) - 120) * 1000 }));
+        localStorage.setItem('jss-connected-once', '1');
+        try { await pullDrive(); toast('구글 드라이브에 연결했어요'); } catch {}
+      },
+    });
+  }
+  return true;
+}
+function connectDrive() {
+  if (!localStorage.getItem(LS_CLIENT)) { toast('설정에서 구글 클라이언트 ID를 먼저 넣어 주세요'); openSettings(); return; }
+  if (!ensureTokenClient()) { toast('구글 로그인 도구를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요'); return; }
+  tokenClient.requestAccessToken({ prompt: localStorage.getItem('jss-connected-once') ? '' : 'consent' });
+}
+
+async function driveFetch(url, opt = {}) {
+  if (!token) throw new Error('no-token');
+  opt.headers = Object.assign({}, opt.headers, { Authorization: 'Bearer ' + token });
+  const res = await fetch(url, opt);
+  if (res.status === 401 || res.status === 403) {
+    token = null; localStorage.removeItem(LS_TOKEN); setSync('expired');
+    throw new Error('expired');
+  }
+  if (!res.ok) throw new Error('drive ' + res.status);
+  return res;
+}
+async function findDriveFile() {
+  const qstr = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${qstr}&fields=files(id,modifiedTime)&orderBy=modifiedTime desc&pageSize=1`);
+  const j = await res.json();
+  return j.files?.[0]?.id || null;
+}
+async function pullDrive() {
+  if (!token) return;
+  setSync('saving');
+  try {
+    driveFileId = driveFileId || await findDriveFile();
+    if (!driveFileId) { await pushDrive(); return; }
+    const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`);
+    const remote = normalizeData(await res.json());
+    if ((remote.updatedAt || 0) > (data.updatedAt || 0)) {
+      if (!remote.settings.geminiKey) remote.settings.geminiKey = data.settings.geminiKey;
+      data = remote;
+      localStorage.setItem(LS_DATA, JSON.stringify(data));
+      render(); setSync('ok');
+    } else if ((remote.updatedAt || 0) < (data.updatedAt || 0)) {
+      await pushDrive();
+    } else setSync('ok');
+  } catch (e) {
+    if (e.message !== 'expired') { setSync('error'); console.error(e); }
+  }
+}
+async function pushDrive() {
+  if (!token || pushing) return;
+  pushing = true; setSync('saving');
+  try {
+    const body = JSON.stringify(data);
+    if (driveFileId) {
+      await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
+    } else {
+      const b = 'jss' + uid();
+      const meta = JSON.stringify({ name: DRIVE_FILE_NAME, mimeType: 'application/json' });
+      const multi = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+      const res = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+        method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${b}` }, body: multi });
+      driveFileId = (await res.json()).id;
+    }
+    setSync('ok');
+  } catch (e) {
+    if (e.message !== 'expired') { setSync('error'); console.error(e); }
+  } finally { pushing = false; }
+}
+function scheduleSync() {
+  if (!token) { setSync(localStorage.getItem('jss-connected-once') ? 'expired' : 'local'); return; }
+  setSync('saving');
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncTimer = null; pushDrive(); }, 1200);
+}
+
+/* 다른 기기에서 바꾼 내용: 화면으로 돌아올 때 확인 */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && token && !syncTimer && !pushing && !document.querySelector('.overlay')) pullDrive();
+});
+
+/* =========================================================
+   시작
+   ========================================================= */
+(function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_TOKEN));
+    if (saved && saved.exp > Date.now()) token = saved.t;
+  } catch {}
+  if (token) pullDrive();
+  else setSync(localStorage.getItem('jss-connected-once') ? 'expired' : 'local');
+  window.onGisLoad = () => ensureTokenClient();
+  if (window.__gisLoaded) ensureTokenClient();
+  render();
+})();
+</script>
+</body>
+</html>
