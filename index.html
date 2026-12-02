@@ -155,6 +155,13 @@ details.drafts summary{padding:12px 0;font-weight:700;cursor:pointer}
 .preview-box h3{margin:0 0 4px}
 .missing{background:#fff7e6;border:1px solid #ffe2a8;border-radius:10px;padding:10px 13px;margin-top:12px;font-size:14px}
 .missing ul{margin:6px 0 0;padding-left:18px}
+.attach-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.attach-row button{font-size:14px}
+.file-chips{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.file-chip{font-size:13px;padding:6px 11px;border-radius:9px;background:var(--bg);color:var(--sub);width:fit-content;max-width:100%}
+.file-chip.ok{background:#f1fbf3;color:var(--ok)}
+.file-chip.bad{background:#fff4ec;color:var(--warn)}
+textarea.drop{border-color:var(--accent);background:var(--accent-soft)}
 .charcount{font-size:13px;color:var(--sub);margin-top:8px}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid #cdd8ff;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -856,14 +863,20 @@ function aiModal(cfg) {
 
 /* ---------- 1) AI 소재 정리 ---------- */
 function openOrganize(item) {
-  aiModal({
+  const ov = aiModal({
     title: item ? `✨ AI 정리 · ${esc(item.title)}` : '✨ AI로 소재 만들기',
     desc: item
       ? '새로 붙여넣은 글과 지금 소재 내용을 합쳐서 다시 정리해요. 기존 내용은 유지돼요.'
       : '업무 관리에서 정리한 글을 통째로 붙여넣으면 칸별로 나눠 소재 카드를 만들어 줘요.',
     fieldsHTML: `
       <label>업무 기록 원문 ${item ? '(추가할 내용, 비워 두면 기존 내용만 다듬어요)' : '*'}</label>
-      <textarea id="o-text" rows="10" placeholder="업무 일지, 주간 회고, 메모 등을 그대로 붙여넣으세요"></textarea>
+      <textarea id="o-text" rows="10" placeholder="업무 일지, 주간 회고, 메모 등을 그대로 붙여넣으세요. PDF·엑셀 파일을 여기로 끌어다 놓아도 돼요"></textarea>
+      <div class="attach-row">
+        <button type="button" id="o-attach">📎 PDF·엑셀 파일 첨부</button>
+        <span class="hint" style="margin:0">파일 안의 글자를 꺼내서 위 칸에 넣어 줘요. 여러 개 골라도 돼요</span>
+        <input type="file" id="o-file" multiple accept=".pdf,.xlsx,.xls,.csv,.txt,.md" hidden>
+      </div>
+      <div class="file-chips" id="o-files"></div>
       <label>추가 요청 (선택)</label>
       <input id="o-extra" placeholder="예: 협업 경험이 잘 드러나게 정리해 줘">`,
     getPrompt(ov) {
@@ -914,6 +927,77 @@ function openOrganize(item) {
       }
       save(); state.view = 'list'; render(); toast('소재에 적용했어요');
     },
+  });
+  bindAttach(ov);
+}
+
+/* ---------- 파일 첨부 (PDF · 엑셀 · 텍스트) ---------- */
+async function ensureXLSX() {
+  if (!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+}
+async function ensurePdfJs() {
+  if (!window.pdfjsLib) {
+    await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  }
+}
+async function extractFileText(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'pdf') {
+    await ensurePdfJs();
+    let pdf;
+    try { pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; }
+    catch (e) { throw new Error(/password/i.test(e.name + e.message) ? '비밀번호가 걸린 PDF라 열 수 없어요' : 'PDF를 열지 못했어요'); }
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const tc = await (await pdf.getPage(i)).getTextContent();
+      pages.push(tc.items.map(t => (t.str || '') + (t.hasEOL ? '\n' : '')).join('').replace(/[ \t]+\n/g, '\n').trim());
+    }
+    return pages.filter(Boolean).join('\n\n');
+  }
+  if (['xlsx', 'xls', 'csv'].includes(ext)) {
+    await ensureXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    return wb.SheetNames.map(name => {
+      const csv = XLSX.utils.sheet_to_csv(wb.Sheets[name], { blankrows: false, strip: true, dateNF: 'yyyy-mm-dd' }).trim();
+      return csv ? (wb.SheetNames.length > 1 ? `## 시트: ${name}\n` : '') + csv : '';
+    }).filter(Boolean).join('\n\n');
+  }
+  if (['txt', 'md'].includes(ext)) return (await file.text()).trim();
+  throw new Error('PDF, 엑셀(xlsx·xls·csv), 텍스트 파일만 넣을 수 있어요');
+}
+function bindAttach(ov) {
+  const ta = ov.querySelector('#o-text'), input = ov.querySelector('#o-file'), chips = ov.querySelector('#o-files');
+  const handle = async files => {
+    for (const f of files) {
+      const chip = document.createElement('span');
+      chip.className = 'file-chip'; chip.innerHTML = `<span class="spinner"></span>${esc(f.name)} 읽는 중…`;
+      chips.appendChild(chip);
+      try {
+        const text = await extractFileText(f);
+        if (!text) {
+          chip.classList.add('bad');
+          chip.textContent = `⚠ ${f.name}: 글자를 찾지 못했어요 (사진으로 스캔한 PDF일 수 있어요)`;
+          continue;
+        }
+        ta.value = (ta.value.trim() ? ta.value.trimEnd() + '\n\n' : '') + `[첨부 파일: ${f.name}]\n${text}`;
+        chip.classList.add('ok');
+        chip.textContent = `✓ ${f.name} · ${text.length.toLocaleString()}자`;
+      } catch (e) {
+        chip.classList.add('bad');
+        chip.textContent = `⚠ ${f.name}: ${e.message === 'Failed to fetch' || e.type === 'error' ? '읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요' : e.message}`;
+      }
+    }
+    if (ta.value.length > 60000) toast('내용이 꽤 길어요. 필요 없는 부분은 지우면 AI가 더 정확해져요');
+    ta.scrollTop = ta.scrollHeight;
+  };
+  ov.querySelector('#o-attach').addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { handle([...input.files]); input.value = ''; });
+  ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drop'); });
+  ta.addEventListener('dragleave', () => ta.classList.remove('drop'));
+  ta.addEventListener('drop', e => {
+    e.preventDefault(); ta.classList.remove('drop');
+    if (e.dataTransfer.files.length) handle([...e.dataTransfer.files]);
   });
 }
 
@@ -1057,7 +1141,7 @@ function loadScript(src) {
   });
 }
 async function exportExcel(items, withDrafts) {
-  if (!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+  await ensureXLSX();
   const wb = XLSX.utils.book_new();
   const s1 = items.map(it => {
     const r = { '소재': it.title, '기간': it.period, '추천 역량': it.tags.join(', ') };
