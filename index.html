@@ -161,6 +161,28 @@ details.drafts summary{padding:12px 0;font-weight:700;cursor:pointer}
 .file-chip{font-size:13px;padding:6px 11px;border-radius:9px;background:var(--bg);color:var(--sub);width:fit-content;max-width:100%}
 .file-chip.ok{background:#f1fbf3;color:var(--ok)}
 .file-chip.bad{background:#fff4ec;color:var(--warn)}
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.att{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#fff;transition:.15s}
+.att:hover{border-color:#c5cff5;transform:translateY(-1px)}
+.att-thumb{height:96px;background:var(--bg);display:grid;place-items:center;font-size:34px;position:relative;overflow:hidden}
+.att-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.att-thumb.has-img img{opacity:1}
+.att-name{font-size:13px;font-weight:600;padding:7px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-sub{font-size:12px;color:var(--faint);padding:0 10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;margin-top:6px}
+.att-row-name{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-row.removed .att-row-name{text-decoration:line-through;color:var(--faint)}
+.dropzone{border:2px dashed #cdd3e0;border-radius:14px;padding:22px;text-align:center;margin-top:14px;cursor:pointer;background:#fafbfd;transition:.15s}
+.dropzone:hover,.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.ref-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.ref{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:7px 11px;border-radius:9px;background:var(--bg)}
+.ref .ref-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref .ref-st{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.ref.ok .ref-st{color:var(--ok)}
+.ref.bad{background:#fff4ec}.ref.bad .ref-st{color:var(--warn);white-space:normal}
+.ref button{border:none;background:none;padding:2px 6px;color:var(--faint)}
+.checkline{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--text);font-size:14px;margin:10px 0 0}
+.checkline input{width:auto;margin-top:4px}
 textarea.drop{border-color:var(--accent);background:var(--accent-soft)}
 .charcount{font-size:13px;color:var(--sub);margin-top:8px}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid #cdd8ff;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
@@ -273,6 +295,7 @@ function normalizeItem(it) {
     tags: Array.isArray(it.tags) ? [...new Set(it.tags.map(str).filter(Boolean))] : [],
     entries: Array.isArray(it.entries) ? it.entries.map(normalizeEntry) : [],
     drafts: Array.isArray(it.drafts) ? it.drafts : [],
+    attachments: Array.isArray(it.attachments) ? it.attachments : [],
     createdAt: it.createdAt || Date.now(), updatedAt: it.updatedAt || Date.now() };
   FIELDS.forEach(([k]) => o[k] = str(it[k]));
   return o;
@@ -377,6 +400,7 @@ function renderList() {
     <div class="count">소재 ${items.length}개${(q || state.tag) ? ` (전체 ${data.items.length}개 중)` : ''}</div>
     <div class="grid">${items.map(cardHTML).join('') || '<div class="empty-note">찾는 소재가 없어요.</div>'}</div>`;
 
+  loadThumbs();
   const si = document.getElementById('searchInput');
   si.addEventListener('input', e => {
     state.search = e.target.value;
@@ -392,7 +416,7 @@ function cardHTML(it) {
   <article class="card ${open ? 'open' : ''}" data-id="${it.id}" id="card-${it.id}">
     <div class="card-head" data-act="toggle">
       <div class="title-row"><h3>${esc(it.title)}</h3><span class="chev">▾</span></div>
-      <div class="meta">${it.period ? '📅 ' + esc(it.period) + ' · ' : ''}했던 일 ${it.entries.length}개${it.drafts.length ? ' · 초안 ' + it.drafts.length + '개' : ''}</div>
+      <div class="meta">${it.period ? '📅 ' + esc(it.period) + ' · ' : ''}했던 일 ${it.entries.length}개${it.attachments.length ? ' · 작업물 ' + it.attachments.length + '개' : ''}${it.drafts.length ? ' · 초안 ' + it.drafts.length + '개' : ''}</div>
       ${it.tags.length ? `<div class="tags">${tagHTML(it.tags)}</div>` : ''}
       ${!open && (it.background || it.reason) ? `<p class="preview-line">${esc(it.background || it.reason)}</p>` : ''}
     </div>
@@ -409,6 +433,7 @@ function detailHTML(it) {
       <button data-act="edit">✏️ 수정</button>
       <button data-act="ai-org">✨ AI 정리</button>
       <button data-act="draft">📝 초안 쓰기</button>
+      <button data-act="add-att">📎 작업물 추가</button>
     </div>
     ${filled.length ? `<div class="fields">${filled.map(([k, l]) => `
       <section class="field"><h4>${l}</h4><p>${esc(it[k])}</p></section>`).join('')}</div>`
@@ -426,6 +451,10 @@ function detailHTML(it) {
           ${e.difficulty ? `<p class="sub"><b>어려움·해결</b>${esc(e.difficulty)}</p>` : ''}
         </div>
       </li>`).join('')}</ol>` : `<div class="empty-note">아직 기록이 없어요.</div>`}
+
+    <div class="sec-title">📁 당시 작업물 <small>${it.attachments.length}개</small></div>
+    ${it.attachments.length ? `<div class="att-grid">${it.attachments.map(attTileHTML).join('')}</div>`
+      : `<div class="empty-note">사진, PPT, 결과물 파일이나 링크를 [📎 작업물 추가]로 붙여 두세요.</div>`}
 
     <div class="sec-title">추천 역량</div>
     ${it.tags.length ? `<div class="tags">${tagHTML(it.tags)}</div>` : `<div class="empty-note">아직 없어요.</div>`}
@@ -446,6 +475,57 @@ function detailHTML(it) {
         </div>`).join('')}
     </details>` : ''}
   </div>`;
+}
+
+/* 작업물 타일 */
+function fileIcon(name, mime) {
+  const ext = String(name || '').split('.').pop().toLowerCase();
+  mime = mime || '';
+  if (mime.startsWith('image/')) return '🖼️';
+  if (mime.startsWith('video/')) return '🎞️';
+  if (mime.startsWith('audio/')) return '🎧';
+  if (ext === 'pdf') return '📕';
+  if (['xls', 'xlsx', 'csv'].includes(ext)) return '📗';
+  if (['ppt', 'pptx', 'key'].includes(ext)) return '📙';
+  if (['doc', 'docx'].includes(ext)) return '📘';
+  if (['hwp', 'hwpx'].includes(ext)) return '📄';
+  if (['zip', '7z', 'rar'].includes(ext)) return '🗜️';
+  return '📎';
+}
+function fmtSize(n) {
+  if (!n) return '';
+  if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + 'KB';
+  return (n / 1024 / 1024).toFixed(1) + 'MB';
+}
+const isImage = a => a.kind === 'file' && /^image\//.test(a.mimeType || '');
+function attURL(a) {
+  if (a.kind === 'link') return a.url;
+  return a.url || `https://drive.google.com/file/d/${a.driveId}/view`;
+}
+function attTileHTML(a) {
+  const sub = a.kind === 'link' ? (a.url || '').replace(/^https?:\/\//, '').slice(0, 40) : fmtSize(a.size);
+  return `
+  <a class="att" href="${esc(attURL(a))}" target="_blank" rel="noopener" title="${esc(a.name)}">
+    <div class="att-thumb">${isImage(a) ? `<img data-drive-thumb="${esc(a.driveId)}" alt="">` : ''}<span>${a.kind === 'link' ? '🔗' : fileIcon(a.name, a.mimeType)}</span></div>
+    <div class="att-name">${esc(a.name)}</div>
+    <div class="att-sub">${esc(sub)}</div>
+  </a>`;
+}
+const thumbCache = {};
+async function loadThumbs() {
+  if (!token) return;
+  for (const img of document.querySelectorAll('img[data-drive-thumb]')) {
+    const id = img.dataset.driveThumb; if (!id) continue;
+    img.removeAttribute('data-drive-thumb');
+    try {
+      if (!thumbCache[id]) {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`);
+        thumbCache[id] = URL.createObjectURL(await res.blob());
+      }
+      img.src = thumbCache[id];
+      img.onload = () => img.parentElement.classList.add('has-img');
+    } catch {}
+  }
 }
 
 function renderMatch() {
@@ -508,6 +588,7 @@ main.addEventListener('click', e => {
   else if (act === 'ai-new') openOrganize(null);
   else if (act === 'ai-org') openOrganize(item);
   else if (act === 'draft') openDraft(item);
+  else if (act === 'add-att') openAddAttachment(item);
   else if (act === 'copy-draft') {
     const d = item.drafts.find(x => x.id === el.dataset.did);
     copyText((d.title ? d.title + '\n\n' : '') + d.body); toast('초안을 복사했어요');
@@ -612,6 +693,17 @@ function openEdit(item) {
     <div id="f-entries">${sortEntries(it.entries).map(entryRowHTML).join('')}</div>
     <button type="button" id="f-add" style="margin-top:10px;width:100%">+ 기록 추가</button>
 
+    ${it.attachments.length ? `
+    <hr class="sep">
+    <div class="sec-title" style="margin-top:10px">📁 당시 작업물 <small>빼고 싶은 것만 [빼기]를 누르세요</small></div>
+    <div id="f-atts">${it.attachments.map(a => `
+      <div class="att-row" data-aid="${a.id}">
+        <span>${a.kind === 'link' ? '🔗' : fileIcon(a.name, a.mimeType)}</span>
+        <span class="att-row-name">${esc(a.name)}</span>
+        <button type="button" class="ghost danger f-att-del">빼기</button>
+      </div>`).join('')}</div>
+    <div class="hint">뺀 파일은 저장할 때 구글 드라이브 휴지통으로 옮겨져요. (30일 안에는 드라이브에서 되살릴 수 있어요)</div>` : ''}
+
     <div class="modal-foot">
       ${isNew ? '' : '<button class="danger left" id="f-delete">소재 삭제</button>'}
       <button data-close>취소</button>
@@ -634,8 +726,16 @@ function openEdit(item) {
       e.target.closest('.entry-row').classList.add('extra'); e.target.textContent = '';
     }
   });
+  q('#f-atts')?.addEventListener('click', e => {
+    if (!e.target.classList.contains('f-att-del')) return;
+    const row = e.target.closest('.att-row');
+    row.classList.toggle('removed');
+    e.target.textContent = row.classList.contains('removed') ? '되돌리기' : '빼기';
+  });
   if (!isNew) q('#f-delete').addEventListener('click', () => {
-    if (!confirm(`"${it.title}" 소재를 삭제할까요? 되돌릴 수 없어요.`)) return;
+    const files = it.attachments.filter(a => a.kind === 'file');
+    if (!confirm(`"${it.title}" 소재를 삭제할까요? 되돌릴 수 없어요.${files.length ? `\n작업물 파일 ${files.length}개는 구글 드라이브 휴지통으로 옮겨져요.` : ''}`)) return;
+    trashDriveFiles(files);
     data.items = data.items.filter(x => x.id !== it.id); state.expanded.delete(it.id);
     save(); closeModal(ov); render(); toast('삭제했어요');
   });
@@ -649,7 +749,11 @@ function openEdit(item) {
       intent: r.querySelector('.e-intent').value, difficulty: r.querySelector('.e-diff').value,
       background: r.querySelector('.e-bg').value, reason: r.querySelector('.e-reason').value,
     })).filter(e => e.did || e.intent || e.difficulty || e.background || e.reason);
-    const updated = Object.assign(it, { title, period: q('#f-period').value.trim(), tags: [...new Set(tags)], entries, updatedAt: Date.now() });
+    const removedIds = [...ov.querySelectorAll('.att-row.removed')].map(r => r.dataset.aid);
+    const current = isNew ? [] : (getItem(it.id)?.attachments || []);
+    trashDriveFiles(current.filter(a => removedIds.includes(a.id) && a.kind === 'file'));
+    const attachments = current.filter(a => !removedIds.includes(a.id));
+    const updated = Object.assign(it, { title, period: q('#f-period').value.trim(), tags: [...new Set(tags)], entries, attachments, updatedAt: Date.now() });
     FIELDS.forEach(([k]) => updated[k] = q('#f-' + k).value.trim());
     if (isNew) data.items.push(updated);
     else data.items[data.items.findIndex(x => x.id === it.id)] = updated;
@@ -669,6 +773,13 @@ const SYS_ORGANIZE = `당신은 한국 기업 채용 자기소개서를 10년 �
 3. 통합: [기존 소재 내용]이 있으면 새 원문과 합쳐 하나의 완성본을 만듭니다. 기존 내용의 의미를 바꾸거나 빠뜨리지 말고, 겹치는 내용은 하나로 합치고, 새 정보로 보강하세요. 기존 날짜별 기록도 모두 유지하세요.
 4. 자소서 관점: 채용 담당자가 궁금해하는 '왜(이유·의도)'와 '어떻게(구체적 행동)'가 드러나게 정리하세요. 막연한 표현(열심히, 최선을 다해, 다양한, 적극적으로)은 원문에 근거가 있을 때만 구체적인 행동으로 바꾸고, 근거가 없으면 빼세요.
 5. 문체: 짧고 명확한 평서문 '~했다/~이었다' 체. 한 문장은 60자 안팎. 이모지와 과장 수식어 금지.
+
+## 첨부 파일 활용
+- [첨부 파일: 이름]으로 표시된 자료(문서, 표, PPT, 사진, 결과물)도 원문과 같은 사실 근거로 사용하세요.
+- 기획서·보고서·PPT: 목적, 대상, 일정, 수치, 결과를 찾아 배경·이유·결과 칸에 우선 반영하세요.
+- 표(엑셀): 날짜·횟수·인원 같은 수치를 찾아 결과와 날짜별 기록에 반영하세요. 직접 계산한 값은 계산 근거가 분명할 때만 쓰세요.
+- 사진·디자인 결과물: 무엇을 만들었는지, 어떤 형태였는지 확인하는 용도로만 쓰세요. 사진에 보이지 않는 내용(반응, 효과 등)은 추측하지 마세요.
+- 원문과 첨부 파일 내용이 다르면 원문을 우선하고, 다른 점을 missingQuestions에 질문으로 남기세요.
 
 ## 칸별 작성 기준
 - title: 소재를 한눈에 알아볼 수 있는 이름. 무엇을 했는지가 드러나게. 25자 이내. (예: "예약 현황 관리 시트 구축")
@@ -728,13 +839,14 @@ function itemForAI(it, withId) {
   FIELDS.forEach(([k]) => o[k] = it[k]);
   o.tags = it.tags;
   o.entries = sortEntries(it.entries).map(({ id, ...rest }) => rest);
+  if (it.attachments?.length) o.workFiles = it.attachments.map(a => a.name);
   return o;
 }
 
 /* =========================================================
    AI 호출
    ========================================================= */
-async function callGemini(system, user) {
+async function callGemini(system, user, extraParts = []) {
   const key = (data.settings.geminiKey || '').trim();
   if (!key) throw new Error('설정에서 Gemini API 키를 먼저 넣어 주세요.');
   const chosen = data.settings.geminiModel || 'gemini-flash-latest';
@@ -748,7 +860,7 @@ async function callGemini(system, user) {
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
-          contents: [{ role: 'user', parts: [{ text: user }] }],
+          contents: [{ role: 'user', parts: [{ text: user }, ...extraParts] }],
           generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
         }),
       });
@@ -795,6 +907,7 @@ function aiModal(cfg) {
         <li>지시문이 복사되고 Claude가 새 탭에서 열렸어요. 채팅창에 <b>붙여넣고 보내세요.</b></li>
         <li>Claude 답변을 복사해서 아래 칸에 붙여넣고 <b>미리보기</b>를 누르세요.</li>
       </ol>
+      <div class="missing" id="ai-manual" hidden style="margin:0 0 8px"></div>
       <textarea id="ai-cans" rows="5" placeholder="Claude 답변 붙여넣기"></textarea>
       <div class="row" style="margin-top:8px">
         <button id="ai-copy">지시문 다시 복사</button>
@@ -831,23 +944,29 @@ function aiModal(cfg) {
     const btn = q('#ai-gem'); btn.disabled = true; apply.disabled = true;
     setStatus('<span class="spinner"></span>Gemini가 정리하고 있어요. 길면 30초쯤 걸려요…', 'loading');
     try {
-      const { text, model } = await callGemini(p.system, p.user);
+      const { text, model } = await callGemini(p.system, p.user, p.parts || []);
       show(parseJSON(text), 'Gemini (' + model + ')');
     } catch (e) { setStatus(esc(e.message), 'err'); }
     btn.disabled = false;
   });
+  const buildClaude = p => {
+    fullPrompt = `${p.system}\n\n---\n\n${p.user}${p.claudeText || ''}${p.manual?.length ? `\n\n(사진·PDF 첨부: ${p.manual.join(', ')})` : ''}\n\n---\n위 형식의 JSON을 코드블록 하나로만 답해 주세요.`;
+    q('#ai-pview').value = fullPrompt;
+    const m = q('#ai-manual');
+    if (p.manual?.length) { m.hidden = false; m.innerHTML = `📎 아래 파일은 Claude 채팅창에 <b>직접 첨부</b>해 주세요 (붙여넣기와 함께 보내기)<ul>${p.manual.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`; }
+    else m.hidden = true;
+  };
   q('#ai-claude').addEventListener('click', () => {
     const p = getPrompt(); if (!p) return;
-    fullPrompt = `${p.system}\n\n---\n\n${p.user}\n\n---\n위 형식의 JSON을 코드블록 하나로만 답해 주세요.`;
+    buildClaude(p);
     copyText(fullPrompt);
     window.open('https://claude.ai/new', '_blank');
-    q('#ai-cbox').hidden = false; q('#ai-pview').value = fullPrompt;
+    q('#ai-cbox').hidden = false;
     toast('지시문을 복사했어요. Claude에 붙여넣으세요');
   });
   q('#ai-copy').addEventListener('click', () => {
     const p = getPrompt(); if (!p) return;
-    fullPrompt = `${p.system}\n\n---\n\n${p.user}\n\n---\n위 형식의 JSON을 코드블록 하나로만 답해 주세요.`;
-    q('#ai-pview').value = fullPrompt; copyText(fullPrompt); toast('다시 복사했어요');
+    buildClaude(p); copyText(fullPrompt); toast('다시 복사했어요');
   });
   q('#ai-parse').addEventListener('click', () => {
     try { show(parseJSON(q('#ai-cans').value), 'Claude'); }
@@ -863,6 +982,8 @@ function aiModal(cfg) {
 
 /* ---------- 1) AI 소재 정리 ---------- */
 function openOrganize(item) {
+  const R = { refs: [] };
+  const savedFiles = item ? item.attachments.filter(a => a.kind === 'file') : [];
   const ov = aiModal({
     title: item ? `✨ AI 정리 · ${esc(item.title)}` : '✨ AI로 소재 만들기',
     desc: item
@@ -870,21 +991,32 @@ function openOrganize(item) {
       : '업무 관리에서 정리한 글을 통째로 붙여넣으면 칸별로 나눠 소재 카드를 만들어 줘요.',
     fieldsHTML: `
       <label>업무 기록 원문 ${item ? '(추가할 내용, 비워 두면 기존 내용만 다듬어요)' : '*'}</label>
-      <textarea id="o-text" rows="10" placeholder="업무 일지, 주간 회고, 메모 등을 그대로 붙여넣으세요. PDF·엑셀 파일을 여기로 끌어다 놓아도 돼요"></textarea>
-      <div class="attach-row">
-        <button type="button" id="o-attach">📎 PDF·엑셀 파일 첨부</button>
-        <span class="hint" style="margin:0">파일 안의 글자를 꺼내서 위 칸에 넣어 줘요. 여러 개 골라도 돼요</span>
-        <input type="file" id="o-file" multiple accept=".pdf,.xlsx,.xls,.csv,.txt,.md" hidden>
+      <textarea id="o-text" rows="9" placeholder="업무 일지, 주간 회고, 메모 등을 그대로 붙여넣으세요. 파일은 여기로 끌어다 놓아도 돼요"></textarea>
+
+      <label>AI 참고 파일 (선택)</label>
+      <div class="attach-row" style="margin-top:0">
+        <button type="button" id="o-attach">📎 파일 첨부</button>
+        <span class="hint" style="margin:0">사진, PDF(스캔본 포함), PPT, 워드, 한글(hwpx), 엑셀, 텍스트. AI가 직접 보고 정리에 참고해요</span>
+        <input type="file" id="o-file" multiple hidden>
       </div>
-      <div class="file-chips" id="o-files"></div>
+      <div class="ref-list" id="o-refs"></div>
+      ${savedFiles.length ? `<label class="checkline"><input type="checkbox" id="o-usesaved" ${token ? '' : 'disabled'}>
+        <span>이 소재에 저장된 작업물 파일 ${savedFiles.length}개도 AI가 참고하기${token ? '' : ' <span style="color:var(--faint)">(드라이브 연결 필요)</span>'}</span></label>` : ''}
+      <label class="checkline"><input type="checkbox" id="o-saveatt" ${token ? 'checked' : 'disabled'}>
+        <span>[적용]할 때 첨부한 파일을 이 소재의 <b>당시 작업물</b>로도 저장${token ? '' : ' <span style="color:var(--faint)">(드라이브 연결 필요)</span>'}</span></label>
+
       <label>추가 요청 (선택)</label>
       <input id="o-extra" placeholder="예: 협업 경험이 잘 드러나게 정리해 줘">`,
     getPrompt(ov) {
       const text = ov.querySelector('#o-text').value.trim();
       const extra = ov.querySelector('#o-extra').value.trim();
-      if (!item && !text) throw new Error('업무 기록 원문을 붙여넣어 주세요.');
-      const user = `[오늘 날짜]\n${today()}\n\n[기존 소재 내용]\n${item ? JSON.stringify(itemForAI(item), null, 1) : '(없음, 새 소재)'}\n\n[업무 기록 원문]\n${text || '(추가 원문 없음. 기존 내용을 기준에 맞게 다듬기만 하세요.)'}${extra ? `\n\n[사용자 추가 요청]\n${extra}` : ''}`;
-      return { system: SYS_ORGANIZE, user };
+      const useSaved = ov.querySelector('#o-usesaved')?.checked;
+      const refs = R.refs.filter(r => !r.removed && (useSaved || !r.fromSaved));
+      if (refs.some(r => r.status === 'loading')) throw new Error('파일을 아직 읽는 중이에요. 잠시만 기다려 주세요.');
+      const ready = refs.filter(r => r.status === 'ok');
+      if (!item && !text && !ready.length) throw new Error('업무 기록 원문을 붙여넣거나 파일을 첨부해 주세요.');
+      const user = `[오늘 날짜]\n${today()}\n\n[기존 소재 내용]\n${item ? JSON.stringify(itemForAI(item), null, 1) : '(없음, 새 소재)'}\n\n[업무 기록 원문]\n${text || (ready.length ? '(원문 없음. 첨부 파일을 근거로 정리하세요.)' : '(추가 원문 없음. 기존 내용을 기준에 맞게 다듬기만 하세요.)')}${ready.length ? `\n\n[첨부 파일 목록]\n${ready.map(r => '- ' + r.name).join('\n')}` : ''}${extra ? `\n\n[사용자 추가 요청]\n${extra}` : ''}`;
+      return { system: SYS_ORGANIZE, user, ...refsToPayload(ready) };
     },
     validate(obj) {
       if (!obj || typeof obj !== 'object' || (!obj.title && !obj.entries)) throw new Error('정리 결과가 비어 있어요. 다시 시도해 주세요.');
@@ -922,13 +1054,166 @@ function openOrganize(item) {
         FIELDS.forEach(([k]) => target[k] = clean[k]);
         state.expanded.add(target.id);
       } else {
-        const n = normalizeItem({ ...clean, id: uid(), tags: clean.tags.slice(0, 6), createdAt: Date.now() });
+        const n = normalizeItem({ ...clean, id: uid(), tags: clean.tags.slice(0, 6), attachments: [], drafts: [], createdAt: Date.now() });
         data.items.push(n); state.expanded.add(n.id);
+        item = n;
       }
       save(); state.view = 'list'; render(); toast('소재에 적용했어요');
+      const toUpload = R.refs.filter(x => !x.removed && !x.fromSaved).map(x => x.file);
+      if (toUpload.length && token && document.querySelector('#o-saveatt')?.checked) {
+        toast(`작업물 ${toUpload.length}개를 드라이브에 올리는 중…`);
+        uploadAndAttach(item.id, toUpload, null).then(n => toast(n === toUpload.length ? `작업물 ${n}개를 저장했어요` : `작업물 ${toUpload.length}개 중 ${n}개만 저장됐어요`));
+      }
     },
   });
-  bindAttach(ov);
+  bindRefs(ov, R, savedFiles);
+}
+
+/* ---------- AI 참고 파일 ---------- */
+const MAX_INLINE_BYTES = 15 * 1024 * 1024;
+function fileToBase64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1] || '');
+    r.onerror = rej; r.readAsDataURL(blob);
+  });
+}
+async function shrinkImage(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return { mimeType: 'image/jpeg', data: await fileToBase64(blob), bytes: blob.size };
+  } catch {
+    if (file.size > 4 * 1024 * 1024) throw new Error('사진을 열지 못했어요');
+    return { mimeType: file.type || 'image/jpeg', data: await fileToBase64(file), bytes: file.size };
+  }
+}
+const decodeXml = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, '&');
+function xmlParagraphs(xml, pTag, tTag) {
+  const tRe = new RegExp(`<${tTag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tTag}>`, 'g');
+  return xml.split(`</${pTag}>`).map(p => [...p.matchAll(tRe)].map(m => decodeXml(m[1])).join('')).filter(s => s.trim()).join('\n');
+}
+async function ensureJSZip() { if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'); }
+async function ensureMammoth() { if (!window.mammoth) await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'); }
+async function zipTexts(file, re, pTag, tTag, label) {
+  await ensureJSZip();
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const names = Object.keys(zip.files).filter(n => re.test(n))
+    .sort((a, b) => (parseInt(a.match(/(\d+)\.xml$/)?.[1]) || 0) - (parseInt(b.match(/(\d+)\.xml$/)?.[1]) || 0));
+  const out = [];
+  for (const [i, n] of names.entries()) {
+    const t = xmlParagraphs(await zip.file(n).async('string'), pTag, tTag);
+    if (t) out.push(label ? `## ${label} ${i + 1}\n${t}` : t);
+  }
+  return out.join('\n\n');
+}
+async function pdfText(file) {
+  await ensurePdfJs();
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const tc = await (await pdf.getPage(i)).getTextContent();
+    pages.push(tc.items.map(t => (t.str || '') + (t.hasEOL ? '\n' : '')).join('').replace(/[ \t]+\n/g, '\n').trim());
+  }
+  return pages.filter(Boolean).join('\n\n');
+}
+/* 파일 하나를 AI가 읽을 수 있는 형태로 준비 */
+async function prepareRef(ref) {
+  const f = ref.file, ext = f.name.split('.').pop().toLowerCase(), mime = f.type || '';
+  try {
+    if (mime.startsWith('image/') && ext !== 'svg') {
+      ref.inline = await shrinkImage(f); ref.manual = true; ref.label = '사진 · AI가 직접 봐요';
+    } else if (ext === 'pdf') {
+      if (f.size > MAX_INLINE_BYTES) throw new Error('15MB가 넘는 PDF는 AI에 보낼 수 없어요');
+      ref.inline = { mimeType: 'application/pdf', data: await fileToBase64(f), bytes: f.size };
+      try { ref.text = await pdfText(f); } catch { ref.text = ''; }
+      ref.manual = !ref.text; ref.label = 'PDF · AI가 직접 봐요';
+    } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
+      ref.text = await extractFileText(f); ref.label = '표';
+    } else if (ext === 'docx') {
+      await ensureMammoth(); ref.text = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value.trim(); ref.label = '워드';
+    } else if (ext === 'pptx') {
+      ref.text = await zipTexts(f, /^ppt\/slides\/slide\d+\.xml$/, 'a:p', 'a:t', '슬라이드'); ref.label = 'PPT';
+    } else if (ext === 'hwpx') {
+      ref.text = await zipTexts(f, /^Contents\/section\d+\.xml$/, 'hp:p', 'hp:t', ''); ref.label = '한글';
+    } else if (['txt', 'md', 'json', 'html', 'htm', 'svg'].includes(ext) || mime.startsWith('text/')) {
+      ref.text = (await f.text()).trim(); ref.label = '텍스트';
+    } else if (ext === 'hwp') {
+      throw new Error('예전 한글(.hwp)은 AI가 못 읽어요. 한글에서 PDF나 .hwpx로 저장해서 넣어 주세요');
+    } else if (['ppt', 'doc'].includes(ext)) {
+      throw new Error('예전 형식이라 AI가 못 읽어요. .pptx/.docx나 PDF로 저장해서 넣어 주세요');
+    } else {
+      throw new Error('AI가 읽을 수 없는 형식이에요');
+    }
+    if (!ref.inline && !ref.text) throw new Error('글자를 찾지 못했어요. 사진이 많은 파일이면 PDF로 저장해서 넣어 주세요');
+    ref.status = 'ok';
+  } catch (e) {
+    ref.status = 'bad';
+    ref.error = /fetch|load|script/i.test(e.message || '') || e.type === 'error' ? '읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요' : (e.message || '읽지 못했어요');
+  }
+}
+/* 준비된 참고 파일 → Gemini용 / Claude용 */
+function refsToPayload(refs) {
+  const total = refs.reduce((s, r) => s + (r.inline ? r.inline.data.length * 0.75 : 0), 0);
+  if (total > 18 * 1024 * 1024) throw new Error('첨부한 사진·PDF가 너무 커요 (합쳐서 18MB 이하). 몇 개를 빼 주세요.');
+  const parts = [];
+  refs.forEach(r => {
+    if (r.inline) parts.push({ text: `[첨부 파일: ${r.name}]` }, { inlineData: { mimeType: r.inline.mimeType, data: r.inline.data } });
+    else parts.push({ text: `[첨부 파일: ${r.name}]\n${r.text}` });
+  });
+  const claudeText = refs.filter(r => r.text).map(r => `\n\n[첨부 파일: ${r.name}]\n${r.text}`).join('');
+  const manual = refs.filter(r => r.manual).map(r => r.name);
+  return { parts, claudeText, manual };
+}
+function bindRefs(ov, R, savedFiles) {
+  const list = ov.querySelector('#o-refs'), input = ov.querySelector('#o-file'), ta = ov.querySelector('#o-text');
+  const draw = () => {
+    const useSaved = ov.querySelector('#o-usesaved')?.checked;
+    list.innerHTML = R.refs.filter(r => !r.removed && (useSaved || !r.fromSaved)).map(r => `
+      <div class="ref ${r.status}" data-rid="${r.id}">
+        <span>${fileIcon(r.name, r.file?.type || r.mime)}</span>
+        <span class="ref-name">${esc(r.name)}${r.fromSaved ? ' <span style="color:var(--faint)">(저장된 작업물)</span>' : ''}</span>
+        <span class="ref-st">${r.status === 'loading' ? '<span class="spinner"></span>읽는 중' : r.status === 'ok' ? '✓ ' + esc(r.label) + (r.text && !r.inline ? ` · ${r.text.length.toLocaleString()}자` : '') : '⚠ ' + esc(r.error) + (r.fromSaved ? '' : ' (작업물로는 저장돼요)')}</span>
+        ${r.fromSaved ? '' : '<button type="button" data-rm title="빼기">✕</button>'}
+      </div>`).join('');
+  };
+  const add = (file, fromSaved) => {
+    const ref = { id: uid(), name: file.name, file, status: 'loading', fromSaved: !!fromSaved };
+    R.refs.push(ref); draw();
+    prepareRef(ref).then(draw);
+    return ref;
+  };
+  list.addEventListener('click', e => {
+    if (!e.target.closest('[data-rm]')) return;
+    const r = R.refs.find(x => x.id === e.target.closest('.ref').dataset.rid);
+    if (r) { r.removed = true; draw(); }
+  });
+  ov.querySelector('#o-attach').addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { [...input.files].forEach(f => add(f)); input.value = ''; });
+  ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drop'); });
+  ta.addEventListener('dragleave', () => ta.classList.remove('drop'));
+  ta.addEventListener('drop', e => {
+    e.preventDefault(); ta.classList.remove('drop');
+    [...e.dataTransfer.files].forEach(f => add(f));
+  });
+  let savedLoaded = false;
+  ov.querySelector('#o-usesaved')?.addEventListener('change', e => {
+    if (e.target.checked && !savedLoaded) {
+      savedLoaded = true;
+      savedFiles.forEach(a => {
+        const ref = { id: uid(), name: a.name, mime: a.mimeType, status: 'loading', fromSaved: true };
+        R.refs.push(ref);
+        downloadDriveFile(a).then(file => { ref.file = file; return prepareRef(ref); })
+          .catch(() => { ref.status = 'bad'; ref.error = '드라이브에서 받아오지 못했어요'; })
+          .then(draw);
+      });
+    }
+    draw();
+  });
 }
 
 /* ---------- 파일 첨부 (PDF · 엑셀 · 텍스트) ---------- */
@@ -966,41 +1251,6 @@ async function extractFileText(file) {
   if (['txt', 'md'].includes(ext)) return (await file.text()).trim();
   throw new Error('PDF, 엑셀(xlsx·xls·csv), 텍스트 파일만 넣을 수 있어요');
 }
-function bindAttach(ov) {
-  const ta = ov.querySelector('#o-text'), input = ov.querySelector('#o-file'), chips = ov.querySelector('#o-files');
-  const handle = async files => {
-    for (const f of files) {
-      const chip = document.createElement('span');
-      chip.className = 'file-chip'; chip.innerHTML = `<span class="spinner"></span>${esc(f.name)} 읽는 중…`;
-      chips.appendChild(chip);
-      try {
-        const text = await extractFileText(f);
-        if (!text) {
-          chip.classList.add('bad');
-          chip.textContent = `⚠ ${f.name}: 글자를 찾지 못했어요 (사진으로 스캔한 PDF일 수 있어요)`;
-          continue;
-        }
-        ta.value = (ta.value.trim() ? ta.value.trimEnd() + '\n\n' : '') + `[첨부 파일: ${f.name}]\n${text}`;
-        chip.classList.add('ok');
-        chip.textContent = `✓ ${f.name} · ${text.length.toLocaleString()}자`;
-      } catch (e) {
-        chip.classList.add('bad');
-        chip.textContent = `⚠ ${f.name}: ${e.message === 'Failed to fetch' || e.type === 'error' ? '읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요' : e.message}`;
-      }
-    }
-    if (ta.value.length > 60000) toast('내용이 꽤 길어요. 필요 없는 부분은 지우면 AI가 더 정확해져요');
-    ta.scrollTop = ta.scrollHeight;
-  };
-  ov.querySelector('#o-attach').addEventListener('click', () => input.click());
-  input.addEventListener('change', () => { handle([...input.files]); input.value = ''; });
-  ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drop'); });
-  ta.addEventListener('dragleave', () => ta.classList.remove('drop'));
-  ta.addEventListener('drop', e => {
-    e.preventDefault(); ta.classList.remove('drop');
-    if (e.dataTransfer.files.length) handle([...e.dataTransfer.files]);
-  });
-}
-
 /* ---------- 2) 자소서 초안 ---------- */
 function openDraft(item, question) {
   aiModal({
@@ -1160,6 +1410,15 @@ async function exportExcel(items, withDrafts) {
   ws2['!cols'] = [{ wch: 26 }, { wch: 12 }, { wch: 50 }, { wch: 40 }, { wch: 40 }, { wch: 30 }, { wch: 30 }];
   XLSX.utils.book_append_sheet(wb, ws2, '했던 일');
 
+  const sA = items.flatMap(it => it.attachments.map(a => ({
+    '소재': it.title, '이름': a.name, '종류': a.kind === 'link' ? '링크' : '파일', '주소': attURL(a), '추가한 날': a.addedAt || '',
+  })));
+  if (sA.length) {
+    const wsA = XLSX.utils.json_to_sheet(sA);
+    wsA['!cols'] = [{ wch: 26 }, { wch: 34 }, { wch: 8 }, { wch: 60 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, wsA, '당시 작업물');
+  }
+
   if (withDrafts) {
     const s3 = items.flatMap(it => it.drafts.map(d => ({
       '소재': it.title, '문항': d.question, '소제목': d.title, '초안': d.body, '글자 수': d.body.length, '작성일': d.date, 'AI': d.by,
@@ -1185,6 +1444,7 @@ function exportPDF(items, withDrafts) {
       ${it.entries.length ? `<table class="p-table"><thead><tr><th style="width:15%">날짜</th><th style="width:35%">한 일</th><th>의도</th><th>어려웠던 점과 해결</th></tr></thead><tbody>
         ${sortEntries(it.entries).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.did)}${e.background ? '\n[배경] ' + esc(e.background) : ''}${e.reason ? '\n[이유] ' + esc(e.reason) : ''}</td><td>${esc(e.intent)}</td><td>${esc(e.difficulty)}</td></tr>`).join('')}
       </tbody></table>` : ''}
+      ${it.attachments.length ? `<div class="p-field" style="margin-top:12px"><b>당시 작업물</b><p>${it.attachments.map(a => `· ${esc(a.name)}  ${esc(attURL(a))}`).join('\n')}</p></div>` : ''}
       ${withDrafts && it.drafts.length ? it.drafts.map(d => `<div class="p-field" style="margin-top:14px"><b>자소서 초안${d.question ? ' · Q. ' + esc(d.question) : ''}</b>${d.title ? `<p><strong>${esc(d.title)}</strong></p>` : ''}<p>${esc(d.body)}</p></div>`).join('') : ''}
     </div>`).join('');
   setTimeout(() => window.print(), 100);
@@ -1379,6 +1639,115 @@ async function pushDrive() {
     if (e.message !== 'expired') { setSync('error'); console.error(e); }
   } finally { pushing = false; }
 }
+/* ---------- 작업물 파일 (드라이브 폴더) ---------- */
+const ATT_FOLDER_NAME = '자소서 소재 노트 작업물';
+let attFolderId = null;
+async function getAttachFolder() {
+  if (attFolderId) return attFolderId;
+  const qstr = encodeURIComponent(`name='${ATT_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const j = await (await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${qstr}&fields=files(id)&pageSize=1`)).json();
+  if (j.files?.[0]) return (attFolderId = j.files[0].id);
+  const res = await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: ATT_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' }),
+  });
+  return (attFolderId = (await res.json()).id);
+}
+async function uploadToDrive(file, itemTitle) {
+  const folder = await getAttachFolder();
+  const mime = file.type || 'application/octet-stream';
+  const init = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': mime },
+    body: JSON.stringify({ name: file.name, parents: [folder], description: itemTitle ? `자소서 소재: ${itemTitle}` : '' }),
+  });
+  const loc = init.headers.get('Location');
+  if (!loc) throw new Error('업로드 주소를 받지 못했어요');
+  const put = await fetch(loc, { method: 'PUT', headers: { 'Content-Type': mime }, body: file });
+  if (!put.ok) throw new Error('업로드 실패 (' + put.status + ')');
+  const f = await put.json();
+  return { id: uid(), kind: 'file', name: f.name || file.name, mimeType: f.mimeType || mime,
+           size: Number(f.size) || file.size, driveId: f.id, url: f.webViewLink || '', addedAt: today() };
+}
+async function downloadDriveFile(a) {
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${a.driveId}?alt=media`);
+  const blob = await res.blob();
+  return new File([blob], a.name, { type: a.mimeType || blob.type });
+}
+function trashDriveFiles(list) {
+  if (!list.length) return;
+  if (!token) { toast('드라이브에 연결돼 있지 않아 파일은 드라이브에 남아 있어요'); return; }
+  list.forEach(a => driveFetch(`https://www.googleapis.com/drive/v3/files/${a.driveId}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }),
+  }).catch(() => {}));
+}
+/* 여러 파일을 올리고 소재에 붙이기 (진행 상황은 chips 영역에 표시) */
+async function uploadAndAttach(itemId, files, chipsEl) {
+  let ok = 0;
+  for (const f of files) {
+    const chip = chipsEl ? document.createElement('span') : null;
+    if (chip) { chip.className = 'file-chip'; chip.innerHTML = `<span class="spinner"></span>${esc(f.name)} 올리는 중…`; chipsEl.appendChild(chip); }
+    try {
+      const meta = await uploadToDrive(f, getItem(itemId)?.title);
+      const target = getItem(itemId); if (!target) break;
+      target.attachments.push(meta); target.updatedAt = Date.now(); save();
+      ok++;
+      if (chip) { chip.className = 'file-chip ok'; chip.textContent = `✓ ${f.name} · ${fmtSize(f.size)}`; }
+    } catch (e) {
+      if (chip) { chip.className = 'file-chip bad'; chip.textContent = `⚠ ${f.name}: ${e.message === 'expired' ? '드라이브 연결이 끊겼어요. 다시 연결해 주세요' : '올리지 못했어요'}`; }
+    }
+  }
+  if (state.view === 'list') renderList();
+  return ok;
+}
+
+function openAddAttachment(item) {
+  const ov = openModal(`
+    <h2>📎 작업물 추가 · ${esc(item.title)}</h2>
+    <p class="desc">당시 만든 결과물을 붙여 두세요. 파일은 구글 드라이브의 "${ATT_FOLDER_NAME}" 폴더에 저장돼요.</p>
+    ${token ? '' : `<div class="missing" style="margin-top:8px">파일을 올리려면 구글 드라이브 연결이 필요해요. <button id="aa-connect" style="margin-left:6px;padding:4px 10px">지금 연결</button><br><span style="font-size:13px;color:var(--sub)">링크는 연결 없이도 추가할 수 있어요.</span></div>`}
+    <div class="dropzone" id="aa-drop">
+      <div style="font-size:26px">📂</div>
+      <div><b>파일을 여기로 끌어다 놓거나 눌러서 고르세요</b></div>
+      <div class="hint">사진, PPT, PDF, 한글, 엑셀, 영상 등 어떤 파일이든 돼요. 여러 개 한 번에 가능</div>
+      <input type="file" id="aa-file" multiple hidden>
+    </div>
+    <div class="file-chips" id="aa-chips"></div>
+
+    <div class="sec-title">🔗 링크로 추가</div>
+    <div class="grid2">
+      <div><label>이름</label><input id="aa-lname" placeholder="예: 완성된 게임 사이트"></div>
+      <div><label>주소</label><input id="aa-url" placeholder="https://..."></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="aa-addlink" style="margin-left:auto">링크 추가</button></div>
+
+    <div class="modal-foot"><button class="primary" data-close>완료</button></div>`);
+  const q = s => ov.querySelector(s);
+  const drop = q('#aa-drop'), input = q('#aa-file'), chips = q('#aa-chips');
+  q('#aa-connect')?.addEventListener('click', () => { closeModal(ov); connectDrive(); });
+  const go = files => {
+    if (!files.length) return;
+    if (!token) { toast('먼저 구글 드라이브를 연결해 주세요'); return; }
+    uploadAndAttach(item.id, files, chips);
+  };
+  drop.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { go([...input.files]); input.value = ''; });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); go([...e.dataTransfer.files]); });
+  q('#aa-addlink').addEventListener('click', () => {
+    let url = q('#aa-url').value.trim();
+    if (!url) { toast('주소를 넣어 주세요'); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    const name = q('#aa-lname').value.trim() || url.replace(/^https?:\/\//, '');
+    const target = getItem(item.id);
+    target.attachments.push({ id: uid(), kind: 'link', name, url, addedAt: today() });
+    target.updatedAt = Date.now(); save(); renderList();
+    q('#aa-url').value = ''; q('#aa-lname').value = '';
+    const chip = document.createElement('span'); chip.className = 'file-chip ok'; chip.textContent = `✓ 링크 추가: ${name}`; chips.appendChild(chip);
+  });
+}
+
 function scheduleSync() {
   if (!token) { setSync(localStorage.getItem('jss-connected-once') ? 'expired' : 'local'); return; }
   setSync('saving');
